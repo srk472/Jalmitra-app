@@ -7,16 +7,19 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>Jal Mitra-BP</title>
-  <meta name="application-name" content="Jal Mitra-BP">
-  <meta name="apple-mobile-web-app-title" content="Jal Mitra-BP">
+  <title>जल मित्र - भारत पेयजल</title>
+
+  <meta name="application-name" content="जल मित्र">
+  <meta name="apple-mobile-web-app-title" content="जल मित्र">
   <link rel="icon" type="image/png" href="app-icon.png">
   <link rel="apple-touch-icon" href="app-icon.png">
   <link rel="manifest" href="manifest.json">
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -24,7 +27,7 @@
         extend: {
           fontFamily: { sans: ['Poppins', 'Noto Sans Devanagari', 'sans-serif'] },
           colors: {
-            brand: { blue: '#003366', lightBlue: '#0284c7', aqua: '#38bdf8', saffron: '#FF9933', green: '#138808' }
+            brand: { dark: '#002244', blue: '#003366', lightBlue: '#0284c7', aqua: '#38bdf8', saffron: '#FF9933', green: '#138808' }
           }
         }
       }
@@ -34,660 +37,600 @@
 </head>
 <body class="bg-slate-100 font-sans text-slate-800 antialiased h-full flex flex-col select-none overflow-x-hidden">
 
-  <!-- Hidden Profile Photo Picker -->
+  <!-- Hidden Local Photo File Picker & Hidden Legacy Hooks for app.js -->
   <input type="file" id="profilePhotoInput" accept="image/*" class="hidden" onchange="handleProfilePhotoUpload(event)">
+  <span id="vStaffName" class="hidden"></span>
+  <span id="vStaffId" class="hidden"></span>
 
-  <!-- ================= 0. SPLASH SCREEN ================= -->
+  <!-- ================= 0. BRANDED SPLASH SCREEN ================= -->
   <div id="splashScreen" class="splash-screen">
-    <div class="splash-content">
-      <div class="splash-badge-box">
-        <img src="splash-logo.png" alt="जल मित्र" class="splash-logo-img">
-      </div>
-      <div class="splash-loader-wrapper">
-        <div class="segmented-bar">
-          <div class="segment"></div><div class="segment"></div><div class="segment"></div><div class="segment"></div>
-          <div class="segment"></div><div class="segment"></div><div class="segment"></div><div class="segment"></div>
-          <div class="segment"></div><div class="segment"></div><div class="segment"></div><div class="segment"></div>
-        </div>
-        <p class="splash-loading-text">LOADING...</p>
+    <div class="splash-inner">
+      <div class="splash-logo-box"><img src="app-icon.png" alt="जल मित्र" class="splash-logo"></div>
+      <div class="segmented-bar" id="splashProgressBar">
+        <span class="segment"></span><span class="segment"></span><span class="segment"></span><span class="segment"></span>
+        <span class="segment"></span><span class="segment"></span><span class="segment"></span><span class="segment"></span>
+        <span class="segment"></span><span class="segment"></span><span class="segment"></span><span class="segment"></span>
       </div>
     </div>
     <div class="splash-footer">
-      <span class="powered-by">Powered by</span>
-      <div class="powered-brand">Bharat Peyjal</div>
+      <span class="powered-label">Powered by</span>
+      <span class="powered-brand">भारत पेयजल</span>
     </div>
-    <div class="splash-orange-strip"></div>
   </div>
 
-  <!-- ================= 1. APP TOP BAR ================= -->
-  <header id="appHeader" class="fixed top-0 left-0 right-0 h-14 bg-white/95 backdrop-blur-md border-b border-slate-200 z-30 px-3 flex items-center justify-between shadow-sm">
-    <div class="flex items-center gap-2.5">
-      <button id="sidebarToggleBtn" class="w-9 h-9 rounded-xl flex items-center justify-center text-brand-blue bg-blue-50/80 active:scale-95 transition" onclick="toggleSidebar(true)">
-        <i class="fa-solid fa-bars text-lg"></i>
+  <!-- ================= 1. TOP APP BAR (CLEAN LOGO + PROFILE CIRCLE + CUSTOMER CARE GIRL CIRCLE) ================= -->
+  <header id="appHeader" class="fixed top-0 left-0 right-0 h-14 bg-white/95 backdrop-blur-md border-b border-slate-200/80 z-30 px-3 flex items-center justify-between shadow-sm">
+    <div class="flex items-center gap-2">
+      <button type="button" class="w-9 h-9 rounded-xl flex items-center justify-center text-brand-blue hover:bg-slate-100 active:scale-95 transition" onclick="toggleSidebar(true)">
+        <i class="fa-solid fa-bars-staggered text-lg"></i>
       </button>
-      <div class="flex items-center gap-2">
-        <img src="logo.png" alt="Bharat Peyjal" class="h-8 w-auto object-contain">
-        <span class="font-extrabold text-sm tracking-tight text-brand-blue leading-none">
-          भारत पेयजल
-          <span class="block text-[9.5px] font-semibold text-slate-500">जल मित्र ऐप</span>
-        </span>
+      <div class="flex items-center cursor-pointer" onclick="navigateTab('tab-dashboard')">
+        <img src="logo.png" alt="Plant Logo" class="h-9 w-auto max-w-[140px] object-contain">
       </div>
     </div>
-    <div class="flex items-center gap-1.5">
-      <div id="headerBadge" class="hidden items-center gap-1 bg-amber-50 text-amber-700 border border-amber-200 text-[10.5px] font-bold px-2 py-1 rounded-full">
-        <i class="fa-solid fa-droplet text-amber-500"></i> जल मित्र
-      </div>
-      <a href="tel:+917860393198" id="headerCallBtn" class="w-8 h-8 rounded-full bg-brand-blue text-white flex items-center justify-center text-xs shadow-sm">
-        <i class="fa-solid fa-phone"></i>
+
+    <div class="flex items-center gap-2.5">
+      <!-- Circle 1: User Profile Photo (Tap opens Sidebar) -->
+      <button id="headerBadge" type="button" onclick="toggleSidebar(true)" title="प्रोफाइल व मेनू खोलें" class="relative w-9 h-9 rounded-full bg-gradient-to-br from-brand-blue to-brand-lightBlue text-white flex items-center justify-center shadow-sm border-2 border-blue-100 active:scale-95 transition">
+        <span class="w-full h-full rounded-full overflow-hidden flex items-center justify-center">
+          <img id="dashProfilePhoto" src="" alt="Profile" class="hidden w-full h-full object-cover">
+          <i id="dashProfileIcon" class="fa-solid fa-user text-xs"></i>
+        </span>
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-white absolute -bottom-0.5 -right-0.5"></span>
+      </button>
+
+      <!-- Circle 2: Customer Care Girl Avatar in Circle (Tap calls Plant Helpline) -->
+      <a id="headerCallBtn" href="tel:+917860393198" title="कस्टमर केयर / हेल्पलाइन पर कॉल करें" class="relative w-9 h-9 rounded-full bg-gradient-to-br from-emerald-50 to-teal-100 border-2 border-emerald-400 flex items-center justify-center shadow-sm active:scale-95 transition">
+        <!-- Customer Care Girl Vector Avatar -->
+        <svg viewBox="0 0 64 64" class="w-7 h-7" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M16 34C16 22 23 15 32 15C41 15 48 22 48 34V42C48 44 45 45 43 43V33C43 25 38 20 32 20C26 20 21 25 21 33V43C19 45 16 44 16 42V34Z" fill="#1e293b"/>
+          <path d="M20 54C20 47.5 25.5 44 32 44C38.5 44 44 47.5 44 54H20Z" fill="#0284c7"/>
+          <circle cx="32" cy="32" r="10.5" fill="#fbd38d"/>
+          <path d="M21.5 30C22.5 23 27 19.5 32 19.5C37 19.5 41.5 23 42.5 30C39 26.5 35.5 25.5 32 25.5C28.5 25.5 25 26.5 21.5 30Z" fill="#1e293b"/>
+          <circle cx="28.5" cy="32" r="1.3" fill="#1e293b"/>
+          <circle cx="35.5" cy="32" r="1.3" fill="#1e293b"/>
+          <path d="M29 36.5C30.2 37.8 33.8 37.8 35 36.5" stroke="#c05621" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M19 31C19 23.2 24.8 17 32 17C39.2 17 45 23.2 45 31" stroke="#059669" stroke-width="2.6" stroke-linecap="round"/>
+          <rect x="16.5" y="29" width="4.5" height="8" rx="2.2" fill="#059669"/>
+          <rect x="43" y="29" width="4.5" height="8" rx="2.2" fill="#059669"/>
+          <path d="M45 35.5C45 39.5 40.5 41 35.5 41" stroke="#059669" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="34.5" cy="41" r="1.8" fill="#059669"/>
+        </svg>
+        <span class="w-3.5 h-3.5 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[7px] border border-white absolute -bottom-0.5 -right-0.5 shadow">
+          <i class="fa-solid fa-phone"></i>
+        </span>
       </a>
     </div>
   </header>
 
-  <!-- ================= 2. SIDEBAR DRAWER ================= -->
-  <div id="sidebarBackdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 hidden transition-opacity duration-300" onclick="toggleSidebar(false)"></div>
+  <!-- ================= 2. SLIDE-OUT SIDEBAR DRAWER ================= -->
+  <div id="sidebarBackdrop" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden transition-opacity" onclick="toggleSidebar(false)"></div>
 
-  <aside id="appSidebar" class="fixed top-0 left-0 bottom-0 w-[290px] max-w-[85vw] bg-white z-50 shadow-2xl flex flex-col transform -translate-x-full transition-transform duration-300 ease-in-out">
-    <div class="p-4 bg-gradient-to-br from-[#003366] to-[#0284c7] text-white">
+  <aside id="appSidebar" class="fixed top-0 left-0 bottom-0 w-[280px] max-w-[82vw] bg-white z-50 shadow-2xl flex flex-col transform -translate-x-full transition-transform duration-300 ease-in-out">
+    <div class="p-4 bg-gradient-to-br from-brand-dark via-brand-blue to-brand-lightBlue text-white relative">
       <div class="flex items-center justify-between mb-3">
-        <span class="text-[11px] font-semibold tracking-wider uppercase text-blue-200">जल मित्र प्रोफ़ाइल</span>
-        <button class="text-white/80 hover:text-white p-1" onclick="toggleSidebar(false)">
-          <i class="fa-solid fa-xmark text-lg"></i>
-        </button>
+        <span class="text-[10px] font-bold tracking-wider uppercase text-blue-200">जल मित्र प्रोफाइल</span>
+        <button type="button" class="text-white/80 hover:text-white p-1" onclick="toggleSidebar(false)"><i class="fa-solid fa-xmark text-lg"></i></button>
       </div>
       <div class="flex items-center gap-3">
-        <button type="button" onclick="triggerProfilePhotoPicker()" title="प्रोफ़ाइल फोटो बदलें" class="relative w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center text-2xl border border-white/30 shrink-0 active:scale-95 transition">
-          <img id="sideProfilePhoto" src="" alt="Profile" class="w-full h-full object-cover rounded-2xl hidden">
-          <span id="sideProfileEmoji">🙏</span>
-          <span class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-amber-400 text-slate-900 border-2 border-[#0284c7] flex items-center justify-center text-[9px] shadow">
+        <div class="relative shrink-0 cursor-pointer group" onclick="triggerProfilePhotoPicker()" title="प्रोफाइल फोटो बदलें">
+          <div class="w-12 h-12 rounded-2xl bg-white/15 border border-white/30 flex items-center justify-center text-2xl shadow-inner overflow-hidden">
+            <img id="sideProfilePhoto" src="" alt="Profile" class="hidden w-full h-full object-cover">
+            <span id="sideProfileEmoji">💧</span>
+          </div>
+          <span class="w-5 h-5 rounded-full bg-amber-400 text-slate-900 flex items-center justify-center text-[10px] shadow border border-white absolute -bottom-1 -right-1">
             <i class="fa-solid fa-camera"></i>
           </span>
-        </button>
+        </div>
         <div class="min-w-0 flex-1">
-          <h4 id="sideStaffName" class="font-bold text-base leading-snug truncate">लॉगिन नहीं हैं</h4>
-          <div class="flex items-center gap-1.5 flex-wrap mt-0.5">
-            <span id="sideStaffId" class="inline-block text-[11px] bg-white/20 px-2 py-0.5 rounded font-mono">ID: ----</span>
-            <button type="button" onclick="triggerProfilePhotoPicker()" class="text-[10px] bg-white/20 hover:bg-white/30 text-white px-2 py-0.5 rounded-full font-semibold transition">
-              <i class="fa-solid fa-camera text-[9px] mr-0.5"></i> फोटो बदलें
-            </button>
-          </div>
+          <h4 class="font-bold text-sm truncate" id="sideStaffName">लॉगिन नहीं हैं</h4>
+          <span class="inline-block text-[10px] bg-white/20 px-2 py-0.5 rounded-full font-semibold mt-0.5" id="sideStaffId">ID: ----</span>
         </div>
       </div>
     </div>
 
-    <div class="flex-1 overflow-y-auto py-3 px-2 space-y-1">
-      <button class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-700 font-semibold text-xs text-left active:bg-blue-50 transition" onclick="navigateTab('tab-dashboard'); toggleSidebar(false);">
-        <i class="fa-solid fa-gauge-high text-brand-blue w-5 text-center"></i>
-        <span>डैशबोर्ड (होम)</span>
+    <div class="flex-1 overflow-y-auto py-2 px-2.5 space-y-1">
+      <div class="px-2.5 py-1 text-[10px] uppercase font-bold text-slate-400 tracking-wider">नेविगेशन</div>
+
+      <button type="button" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-700 font-semibold text-xs text-left active:bg-blue-50 transition" onclick="navigateTab('tab-dashboard'); toggleSidebar(false);">
+        <i class="fa-solid fa-house text-brand-blue w-4 text-center"></i><span>डैशबोर्ड (होम)</span>
       </button>
 
-      <button class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-amber-800 bg-amber-50/70 font-bold text-xs text-left active:bg-amber-100 transition" onclick="navigateTab('tab-bookings'); toggleSidebar(false);">
-        <i class="fa-solid fa-truck-fast text-amber-600 w-5 text-center"></i>
-        <span>शादी / फंक्शन बुकिंग्स</span>
+      <button type="button" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-700 font-semibold text-xs text-left active:bg-blue-50 transition" onclick="navigateTab('tab-bookings'); toggleSidebar(false);">
+        <i class="fa-solid fa-truck-fast text-amber-600 w-4 text-center"></i><span>शादी / फंक्शन बुकिंग्स</span>
         <span id="sideBookingBadge" class="ml-auto hidden text-[9.5px] bg-rose-600 text-white px-1.5 py-0.5 rounded-full font-extrabold">0</span>
       </button>
 
-      <button class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-brand-blue bg-blue-50/70 font-bold text-xs text-left active:bg-blue-100 transition" onclick="openIdCardModal(); toggleSidebar(false);">
-        <i class="fa-solid fa-id-card text-brand-lightBlue w-5 text-center"></i>
-        <span>मेरा डिजिटल ID कार्ड</span>
-        <span class="ml-auto text-[9px] bg-emerald-100 text-emerald-700 px-1.5 py-0.5 rounded-full font-bold">Verified</span>
+      <button type="button" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-700 font-semibold text-xs text-left active:bg-blue-50 transition" onclick="navigateTab('tab-salary'); toggleSidebar(false);">
+        <i class="fa-solid fa-wallet text-brand-lightBlue w-4 text-center"></i><span>सैलरी का पूरा हिसाब</span>
       </button>
 
-      <button class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-emerald-700 bg-emerald-50/70 font-bold text-xs text-left active:bg-emerald-100 transition" onclick="openSalarySlipModal(); toggleSidebar(false);">
-        <i class="fa-solid fa-file-invoice-dollar text-emerald-600 w-5 text-center"></i>
-        <span>मेरी सैलरी स्लिप (Payslip)</span>
-        <span class="ml-auto text-[9px] bg-emerald-600 text-white px-1.5 py-0.5 rounded-full font-bold">नया</span>
+      <button type="button" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-700 font-semibold text-xs text-left active:bg-blue-50 transition" onclick="navigateTab('tab-increment'); toggleSidebar(false);">
+        <i class="fa-solid fa-chart-line text-emerald-600 w-4 text-center"></i><span>मेरी कुल रिपोर्ट व इंक्रीमेंट</span>
       </button>
 
-      <button class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-700 font-semibold text-xs text-left active:bg-blue-50 transition" onclick="navigateTab('tab-salary'); toggleSidebar(false);">
-        <i class="fa-solid fa-receipt text-emerald-600 w-5 text-center"></i>
-        <span>विस्तृत वेतन हिसाब</span>
+      <button type="button" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl bg-amber-50/90 border border-amber-200/80 text-amber-900 font-bold text-xs text-left active:bg-amber-100 transition" onclick="openIdCardModal(); toggleSidebar(false);">
+        <i class="fa-solid fa-id-card text-amber-600 w-4 text-center"></i><span>मेरा डिजिटल ID कार्ड</span>
+        <span class="ml-auto text-[9px] bg-amber-400 text-slate-900 px-1.5 py-0.5 rounded font-extrabold">ID</span>
       </button>
 
-      <button class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-700 font-semibold text-xs text-left active:bg-blue-50 transition" onclick="navigateTab('tab-increment'); toggleSidebar(false);">
-        <i class="fa-solid fa-arrow-trend-up text-amber-500 w-5 text-center"></i>
-        <span>मेरी रिपोर्ट व इंक्रीमेंट</span>
+      <button type="button" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl bg-blue-50/90 border border-blue-200/80 text-brand-blue font-bold text-xs text-left active:bg-blue-100 transition" onclick="openSalarySlipModal(); toggleSidebar(false);">
+        <i class="fa-solid fa-file-invoice text-brand-lightBlue w-4 text-center"></i><span>आधिकारिक सैलरी स्लिप</span>
+        <span class="ml-auto text-[9px] bg-brand-blue text-white px-1.5 py-0.5 rounded font-extrabold">SLIP</span>
       </button>
 
       <div class="my-2 border-t border-slate-100"></div>
-      <div class="px-3 py-1.5 text-[10px] uppercase font-bold text-slate-400 tracking-wider">सेटिंग्स व सहायता</div>
+      <div class="px-2.5 py-1 text-[10px] uppercase font-bold text-slate-400 tracking-wider">प्लांट संपर्क विवरण</div>
 
-      <a href="tel:+917860393198" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-700 font-semibold text-xs text-decoration-none">
-        <i class="fa-solid fa-headset text-brand-aqua w-5 text-center"></i>
-        <span>हेल्पलाइन (7860393198)</span>
+      <!-- Dynamic Plant Owner Contact Card in Sidebar -->
+      <div class="mx-1 p-2.5 rounded-2xl bg-slate-50 border border-slate-200/90 space-y-1.5">
+        <div class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-lg bg-blue-100 text-brand-blue flex items-center justify-center text-xs shrink-0"><i class="fa-solid fa-building-circle-check"></i></span>
+          <div class="min-w-0">
+            <strong id="sidePlantName" class="block text-xs font-extrabold text-slate-900 truncate">भारत पेयजल (BP000001)</strong>
+            <span id="sidePlantOwner" class="hidden block text-[10px] font-semibold text-slate-500 truncate">संचालक: ---</span>
+          </div>
+        </div>
+        <p id="sidePlantCity" class="text-[10.5px] font-medium text-slate-600 pl-1 truncate">📍 हरदोई, उत्तर प्रदेश</p>
+        <a id="sideHelplineLink" href="tel:+917860393198" class="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm active:scale-95 transition">
+          <i class="fa-solid fa-phone-volume text-xs"></i><span id="sideHelplineText">हेल्पलाइन (7860393198)</span>
+        </a>
+      </div>
+
+      <a id="sideInstaLink" href="https://www.instagram.com/bharatpeyjal" target="_blank" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-700 font-semibold text-xs active:bg-pink-50 transition">
+        <i class="fa-brands fa-instagram text-pink-600 w-4 text-center"></i><span>इंस्टाग्राम (@bharatpeyjal)</span>
       </a>
 
-      <a href="https://www.instagram.com/bharatpeyjal_ro?gwpx=MXNwMHN2c21tejc5Yg==" target="_blank" rel="noopener noreferrer" onclick="toggleSidebar(false)" class="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-gradient-to-r from-pink-50 via-rose-50 to-amber-50 border border-pink-200/70 text-slate-800 font-bold text-xs text-decoration-none active:scale-[0.98] transition my-1">
-        <span class="w-5 h-5 rounded-md bg-gradient-to-tr from-amber-500 via-pink-600 to-purple-600 text-white flex items-center justify-center text-xs shrink-0 shadow-sm">
-          <i class="fa-brands fa-instagram"></i>
-        </span>
-        <span class="truncate">Instagram पर फॉलो करें</span>
-        <span class="ml-auto text-[9px] bg-pink-600 text-white px-2 py-0.5 rounded-full font-bold whitespace-nowrap">Follow</span>
-      </a>
+      <div class="my-2 border-t border-slate-100"></div>
 
-      <button id="sideLoginBtn" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-brand-blue font-bold text-xs text-left" onclick="showLoginModal(); toggleSidebar(false);">
-        <i class="fa-solid fa-right-to-bracket w-5 text-center"></i>
-        <span>लॉगिन करें</span>
+      <button id="sideLoginBtn" type="button" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl bg-brand-blue text-white font-semibold text-xs text-left shadow-sm" onclick="showLoginModal(); toggleSidebar(false);">
+        <i class="fa-solid fa-right-to-bracket w-4 text-center"></i><span>लॉगिन करें</span>
       </button>
 
-      <button id="sideLogoutBtn" class="w-full hidden items-center gap-3 px-3 py-2.5 rounded-xl text-red-600 font-bold text-xs text-left" onclick="logout(); toggleSidebar(false);">
-        <i class="fa-solid fa-arrow-right-from-bracket w-5 text-center"></i>
-        <span>लॉगआउट करें</span>
+      <button id="sideLogoutBtn" type="button" class="w-full hidden items-center gap-3 px-3 py-2.5 rounded-xl text-rose-600 font-semibold text-xs text-left active:bg-rose-50 transition" onclick="logout(); toggleSidebar(false);">
+        <i class="fa-solid fa-arrow-right-from-bracket w-4 text-center"></i><span>लॉगआउट करें</span>
       </button>
     </div>
 
     <div class="p-3 border-t border-slate-100 text-center">
-      <p class="text-[10px] text-slate-400 font-medium">🇮🇳 भारत पेयजल • Version 2.0 (App)</p>
+      <p id="sideFooterBrand" class="text-[10px] text-slate-400 font-medium">🇮🇳 भारत पेयजल • जल मित्र ऐप</p>
     </div>
   </aside>
 
-  <!-- ================= 3. APP MAIN VIEWS ================= -->
+  <!-- ================= 3. MAIN CONTENT AREA ================= -->
   <main class="flex-1 overflow-y-auto pt-14 pb-20 px-3">
 
-    <div id="loadingBox" class="hidden flex-col items-center justify-center py-20 text-center">
-      <div class="w-10 h-10 border-4 border-brand-blue border-t-transparent rounded-full animate-spin mb-3"></div>
-      <p class="text-xs font-semibold text-slate-500">डेटा लोड हो रहा है, कृपया प्रतीक्षा करें...</p>
+    <div id="loadingBox" class="hidden flex-col items-center justify-center py-16 text-center">
+      <div class="w-9 h-9 border-4 border-brand-blue border-t-transparent rounded-full animate-spin mb-2"></div>
+      <p class="text-xs font-bold text-slate-600">आपका हिसाब लोड हो रहा है...</p>
     </div>
 
-    <!-- VIEW 1: DASHBOARD -->
-    <div id="view-dashboard" class="tab-view active max-w-md mx-auto pt-2">
-      <div class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-sm mb-3">
-        <div class="flex items-center justify-between gap-2 mb-2.5">
-          <div class="flex items-center gap-3 min-w-0">
-            <button type="button" onclick="triggerProfilePhotoPicker()" title="प्रोफ़ाइल फोटो बदलें" class="relative w-11 h-11 rounded-2xl bg-blue-50 text-brand-blue flex items-center justify-center text-base font-bold shrink-0 overflow-hidden border border-blue-200 active:scale-95 transition shadow-sm">
-              <img id="dashProfilePhoto" src="" alt="Profile" class="w-full h-full object-cover hidden">
-              <i id="dashProfileIcon" class="fa-solid fa-user"></i>
-            </button>
-            <div class="min-w-0">
-              <h5 class="text-base sm:text-lg font-extrabold text-slate-900 truncate leading-tight" id="vStaffName">नमस्ते, अतिथि</h5>
-              <p class="text-[11px] text-slate-500 font-semibold mt-0.5 leading-none" id="vStaffId">ID: BP---</p>
-            </div>
+    <!-- ========== TAB 1: DASHBOARD VIEW ========== -->
+    <div id="view-dashboard" class="tab-view active max-w-md mx-auto pt-2.5 space-y-2.5">
+
+      <!-- Clean & Professional Month Selection Card ONLY -->
+      <div class="bg-white rounded-2xl p-3 border border-slate-200/90 shadow-sm flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-blue to-brand-lightBlue text-white flex items-center justify-center text-sm shadow-sm shrink-0">
+            <i class="fa-solid fa-calendar-check"></i>
           </div>
-          <span class="badge-jalmitra">
-            <i class="fa-solid fa-droplet text-amber-500"></i> जल मित्र
-          </span>
+          <div class="leading-tight min-w-0">
+            <span class="block text-xs font-extrabold text-slate-800 truncate">वेतन एवं हिसाब माह</span>
+            <span class="block text-[10px] font-semibold text-slate-500 truncate">मासिक रिपोर्ट देखने के लिए माह चुनें</span>
+          </div>
         </div>
 
-        <div class="bg-blue-50/70 p-2 rounded-xl flex items-center justify-between gap-2 border border-blue-100">
-          <div class="flex items-center gap-2">
-            <i class="fa-solid fa-calendar-days text-brand-aqua text-xs"></i>
-            <span class="text-[11px] font-bold text-slate-700">वेतन माह:</span>
-          </div>
-          <select id="monthSelector" class="bg-white border border-blue-300 text-brand-blue text-xs font-bold rounded-lg px-2 py-1 outline-none shadow-sm" onchange="onMonthChange(this.value)"></select>
+        <div class="relative shrink-0">
+          <select id="monthSelector" class="appearance-none bg-blue-50/90 hover:bg-blue-100/80 border border-blue-200 text-brand-blue text-xs font-extrabold rounded-xl pl-3 pr-7 py-2 outline-none shadow-sm cursor-pointer transition" onchange="onMonthChange(this.value)"></select>
+          <i class="fa-solid fa-chevron-down text-[10px] text-brand-blue pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2"></i>
         </div>
       </div>
 
-      <button id="dashBookingAlert" type="button" onclick="navigateTab('tab-bookings')" class="hidden w-full text-left bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-300 rounded-2xl p-3 mb-3 shadow-sm items-center justify-between gap-2 active:scale-[0.99] transition">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <span class="w-8 h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center text-sm shrink-0 shadow-sm">
-            <i class="fa-solid fa-truck-fast"></i>
-          </span>
-          <div class="min-w-0">
-            <span class="block text-[10px] font-extrabold text-amber-800 uppercase tracking-wide">नई बुकिंग अलर्ट</span>
-            <p id="dashBookingAlertText" class="text-xs font-bold text-slate-800 truncate">0 आगामी बुकिंग पेंडिंग हैं</p>
+      <div class="bg-gradient-to-br from-brand-dark via-brand-blue to-brand-lightBlue text-white rounded-2xl p-4 shadow-md text-center relative overflow-hidden">
+        <div class="text-[11px] font-medium text-blue-100">आपकी शुद्ध इन-हैंड सैलरी (Net In-Hand)</div>
+        <div class="text-3xl font-extrabold text-amber-300 tracking-tight my-1" id="vInHand">₹0</div>
+        <div class="text-[10px] text-blue-100/80 mb-3">सभी इंसेंटिव जोड़कर तथा छुट्टी/पेनल्टी/एडवांस घटाकर</div>
+
+        <div class="grid grid-cols-2 gap-2 text-left">
+          <div class="bg-white/10 border border-white/15 rounded-xl p-2">
+            <div class="text-[10px] text-emerald-200 font-semibold">🟢 मिल चुका (Paid)</div>
+            <div class="text-sm font-extrabold text-white mt-0.5" id="vPaidAmount">₹0</div>
+          </div>
+          <div class="bg-white/10 border border-white/15 rounded-xl p-2">
+            <div class="text-[10px] text-amber-200 font-semibold">🟠 अभी बाकी है (Due)</div>
+            <div class="text-sm font-extrabold text-amber-300 mt-0.5" id="vPendingAmount">₹0</div>
           </div>
         </div>
-        <span class="shrink-0 bg-amber-600 text-white text-[10px] font-bold px-2.5 py-1 rounded-full whitespace-nowrap">
-          देखें <i class="fa-solid fa-chevron-right text-[8px] ml-0.5"></i>
-        </span>
+
+        <div class="mt-2.5 flex items-center justify-between gap-2 flex-wrap">
+          <div id="vPaymentStatusText" class="flex-1 text-left"></div>
+          <button type="button" onclick="openSalarySlipModal()" class="bg-white text-brand-blue hover:bg-blue-50 active:scale-95 text-[10.5px] font-extrabold px-3 py-1 rounded-full shadow-sm inline-flex items-center gap-1 transition">
+            <i class="fa-solid fa-file-invoice"></i><span>सैलरी स्लिप</span>
+          </button>
+        </div>
+      </div>
+
+      <button id="dashBookingAlert" type="button" onclick="navigateTab('tab-bookings')" class="hidden w-full text-left bg-gradient-to-r from-amber-50 via-orange-50 to-amber-50 border border-amber-300 rounded-2xl p-3 shadow-sm items-center justify-between gap-2.5 active:scale-[0.99] transition">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center text-sm shrink-0 shadow-sm">
+            <i class="fa-solid fa-truck-fast"></i>
+          </div>
+          <div class="min-w-0">
+            <span class="block text-[10px] font-extrabold text-amber-800 uppercase tracking-wide">शादी / फंक्शन बुकिंग ड्यूटी</span>
+            <p class="text-xs font-extrabold text-slate-900 truncate" id="dashBookingAlertText">आपकी बुकिंग ड्यूटी पेंडिंग है</p>
+          </div>
+        </div>
+        <span class="shrink-0 bg-amber-500 text-slate-950 text-[10.5px] font-extrabold px-2.5 py-1 rounded-full shadow-sm">देखें →</span>
       </button>
 
-      <div class="bg-gradient-to-br from-[#003366] to-[#1e40af] text-white rounded-2xl p-4 shadow-md text-center mb-3">
-        <span class="inline-block bg-white/20 text-white text-[10.5px] font-bold px-3 py-0.5 rounded-full mb-1">
-          कुल शुद्ध सैलरी (NET PAYABLE)
-        </span>
-        <div class="text-3xl font-extrabold text-amber-300 my-1" id="vInHand">₹0</div>
-        <p class="text-[10px] text-blue-100 mb-3 opacity-90">इंसेंटिव जोड़कर और एडवांस व कटौतियां काटकर</p>
-        <div class="grid grid-cols-2 gap-2 text-left">
-          <div class="bg-white/10 rounded-xl p-2 border border-white/15">
-            <span class="text-[9.5px] text-blue-200 block">🟢 भुगतान हुआ (Paid)</span>
-            <span class="text-sm font-bold text-white" id="vPaidAmount">₹0</span>
-          </div>
-          <div class="bg-white/10 rounded-xl p-2 border border-white/15">
-            <span class="text-[9.5px] text-amber-200 block">🟠 बकाया रकम (Due)</span>
-            <span class="text-sm font-bold text-amber-300" id="vPendingAmount">₹0</span>
-          </div>
+      <div class="grid grid-cols-4 gap-1.5">
+        <div class="bg-white rounded-xl p-2 text-center border border-slate-200/80 shadow-sm">
+          <span class="block text-[9.5px] font-bold text-slate-500">फिक्स वेतन</span>
+          <strong class="text-xs font-extrabold text-slate-800" id="vStatBase">₹0</strong>
         </div>
-        <div class="mt-2 text-center" id="vPaymentStatusText">
-          <span class="inline-block bg-white/15 text-white text-[10px] px-2.5 py-0.5 rounded-full">हिसाब सामान्य</span>
+        <div class="bg-white rounded-xl p-2 text-center border border-emerald-200 shadow-sm">
+          <span class="block text-[9.5px] font-bold text-emerald-700">कुल इनाम</span>
+          <strong class="text-xs font-extrabold text-emerald-600" id="vStatIncentive">+₹0</strong>
+        </div>
+        <div class="bg-white rounded-xl p-2 text-center border border-rose-200 shadow-sm">
+          <span class="block text-[9.5px] font-bold text-rose-700">कुल कटौती</span>
+          <strong class="text-xs font-extrabold text-rose-600" id="vStatCut">-₹0</strong>
+        </div>
+        <div class="bg-white rounded-xl p-2 text-center border border-amber-200 shadow-sm">
+          <span class="block text-[9.5px] font-bold text-amber-700">एडवांस</span>
+          <strong class="text-xs font-extrabold text-amber-600" id="vStatAdv">-₹0</strong>
         </div>
       </div>
 
-      <!-- 4 Quick Stat Badges -->
-      <div class="grid grid-cols-2 gap-2 mb-3">
-        <div class="bg-white border border-slate-200/90 rounded-xl p-3 flex items-center justify-between shadow-sm">
-          <div class="min-w-0">
-            <span class="text-[11px] font-bold text-slate-700 block mb-0.5">फिक्स सैलरी</span>
-            <strong class="text-sm font-extrabold text-slate-900" id="vStatBase">₹0</strong>
-          </div>
-          <span class="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
-            <i class="fa-solid fa-wallet text-sm"></i>
-          </span>
-        </div>
-        <div class="bg-white border border-emerald-200/80 rounded-xl p-3 flex items-center justify-between shadow-sm">
-          <div class="min-w-0">
-            <span class="text-[11px] font-bold text-emerald-800 block mb-0.5">कुल इंसेंटिव</span>
-            <strong class="text-sm font-extrabold text-emerald-600" id="vStatIncentive">+₹0</strong>
-          </div>
-          <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-            <i class="fa-solid fa-gift text-sm"></i>
-          </span>
-        </div>
-        <div class="bg-white border border-rose-200/80 rounded-xl p-3 flex items-center justify-between shadow-sm">
-          <div class="min-w-0">
-            <span class="text-[11px] font-bold text-rose-800 block mb-0.5">कुल कटौती</span>
-            <strong class="text-sm font-extrabold text-rose-600" id="vStatCut">-₹0</strong>
-          </div>
-          <span class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
-            <i class="fa-solid fa-scissors text-sm"></i>
-          </span>
-        </div>
-        <div class="bg-white border border-amber-200/80 rounded-xl p-3 flex items-center justify-between shadow-sm">
-          <div class="min-w-0">
-            <span class="text-[11px] font-bold text-amber-800 block mb-0.5">एडवांस + खर्चा</span>
-            <strong class="text-sm font-extrabold text-amber-600" id="vStatAdv">-₹0</strong>
-          </div>
-          <span class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-            <i class="fa-solid fa-hand-holding-dollar text-sm"></i>
-          </span>
-        </div>
-      </div>
-
-      <!-- Performance KPI Section -->
-      <div class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-sm mb-3">
+      <div class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-sm">
         <div class="flex items-center justify-between mb-2">
-          <div class="flex items-center gap-1.5">
-            <span class="w-6 h-6 rounded-lg bg-blue-100 text-brand-blue flex items-center justify-center text-xs">
-              <i class="fa-solid fa-chart-line"></i>
-            </span>
-            <h6 class="text-xs font-bold text-slate-800">कार्य रिपोर्ट (Performance)</h6>
-          </div>
-          <span class="text-[10px] font-semibold text-slate-500" id="vPerfMonth">Month</span>
+          <h6 class="font-bold text-xs text-slate-800 flex items-center gap-1.5">
+            <i class="fa-solid fa-award text-amber-500"></i><span>इस माह का प्रदर्शन</span>
+          </h6>
+          <span class="text-[10px] font-bold bg-blue-50 text-brand-blue px-2 py-0.5 rounded-full" id="vPerfMonth">Month</span>
         </div>
+
         <div class="grid grid-cols-2 gap-2">
-          <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-2.5 flex flex-col justify-between">
-            <div class="flex justify-between items-center text-emerald-700 text-[10.5px] font-bold">
-              <span><i class="fa-solid fa-user-plus mr-1"></i> नए ग्राहक</span>
+          <div class="p-2.5 rounded-xl border border-emerald-200 bg-emerald-50/40 flex items-center justify-between">
+            <div class="min-w-0">
+              <span class="text-[11px] font-extrabold text-emerald-900 block">नए ग्राहक जोड़े</span>
+              <strong class="text-sm font-extrabold text-slate-900 block my-0.5" id="vTotalCust">0 ग्राहक</strong>
+              <small class="text-[10px] text-slate-600 font-medium block truncate" id="vCustBreakdown">0 रेगुलर + 0 अल्टरनेटिव</small>
             </div>
-            <div class="text-sm font-extrabold text-slate-800 my-1" id="vTotalCust">0 ग्राहक</div>
-            <span class="text-[9.5px] text-slate-600 leading-tight" id="vCustBreakdown">0 रेगुलर + 0 अल्टरनेटिव</span>
+            <div class="w-7 h-7 rounded-lg bg-emerald-500/15 text-emerald-600 flex items-center justify-center text-xs shrink-0"><i class="fa-solid fa-user-plus"></i></div>
           </div>
-          <div class="bg-rose-50/70 border border-rose-200 rounded-xl p-2.5 flex flex-col justify-between">
-            <div class="flex justify-between items-center text-rose-700 text-[10.5px] font-bold">
-              <span><i class="fa-solid fa-bell mr-1"></i> छूटी डिलीवरी</span>
+
+          <div class="p-2.5 rounded-xl border border-blue-200 bg-blue-50/40 flex items-center justify-between">
+            <div class="min-w-0">
+              <span class="text-[11px] font-extrabold text-blue-900 block">हाज़िरी रिकॉर्ड</span>
+              <strong class="text-sm font-extrabold text-slate-900 block my-0.5" id="vAttendancePercent">100% हाज़िरी</strong>
+              <small class="text-[10px] text-emerald-700 font-semibold block truncate" id="vAttendanceBonusText">+₹200 इनाम</small>
             </div>
-            <div class="text-sm font-extrabold text-slate-800 my-1" id="vMissedDeliveries">0 शिकायत</div>
-            <span class="text-[9.5px] text-rose-600 font-semibold" id="vMissedCutText">₹0 कटौती</span>
+            <div class="w-7 h-7 rounded-lg bg-blue-500/15 text-brand-blue flex items-center justify-center text-xs shrink-0"><i class="fa-solid fa-calendar-check"></i></div>
           </div>
-          <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-2.5 flex flex-col justify-between">
-            <div class="flex justify-between items-center text-amber-700 text-[10.5px] font-bold">
-              <span><i class="fa-solid fa-shield mr-1"></i> पेनल्टी/नुकसान</span>
+
+          <div class="p-2.5 rounded-xl border border-rose-200 bg-rose-50/40 flex items-center justify-between">
+            <div class="min-w-0">
+              <span class="text-[11px] font-extrabold text-rose-900 block">छूटी हुई डिलीवरी</span>
+              <strong class="text-sm font-extrabold text-slate-900 block my-0.5" id="vMissedDeliveries">0 शिकायत</strong>
+              <small class="text-[10px] text-rose-600 font-medium block truncate" id="vMissedCutText">₹0 कटौती</small>
             </div>
-            <div class="text-sm font-extrabold text-slate-800 my-1" id="vPenaltyAmount">₹0</div>
-            <span class="text-[9.5px] text-slate-600">लापरवाही कटौती</span>
+            <div class="w-7 h-7 rounded-lg bg-rose-500/15 text-rose-600 flex items-center justify-center text-xs shrink-0"><i class="fa-solid fa-droplet-slash"></i></div>
           </div>
-          <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-2.5 flex flex-col justify-between">
-            <div class="flex justify-between items-center text-blue-700 text-[10.5px] font-bold">
-              <span><i class="fa-solid fa-calendar-check mr-1"></i> हाज़िरी</span>
+
+          <div class="p-2.5 rounded-xl border border-amber-200 bg-amber-50/40 flex items-center justify-between">
+            <div class="min-w-0">
+              <span class="text-[11px] font-extrabold text-amber-900 block">नुकसान / पेनल्टी</span>
+              <strong class="text-sm font-extrabold text-slate-900 block my-0.5" id="vPenaltyAmount">₹0</strong>
+              <small class="text-[10px] text-slate-600 font-medium block truncate">जार / कैन नुकसान</small>
             </div>
-            <div class="text-sm font-extrabold text-slate-800 my-1" id="vAttendancePercent">100%</div>
-            <span class="text-[9.5px] text-emerald-600 font-bold" id="vAttendanceBonusText">+₹200 इनाम</span>
+            <div class="w-7 h-7 rounded-lg bg-amber-500/15 text-amber-600 flex items-center justify-center text-xs shrink-0"><i class="fa-solid fa-triangle-exclamation"></i></div>
           </div>
         </div>
       </div>
 
-      <!-- Mini Live Increment Progress Preview -->
-      <button id="dashIncrementCard" type="button" onclick="navigateTab('tab-increment')" class="w-full text-left bg-white rounded-2xl p-3 border border-emerald-200/90 shadow-sm mb-3 active:scale-[0.99] transition">
-        <div class="flex items-center justify-between mb-2">
-          <div class="flex items-center gap-2">
-            <span class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs">
-              <i class="fa-solid fa-arrow-trend-up"></i>
-            </span>
-            <span class="text-xs font-bold text-slate-800">वेतन वृद्धि प्रगति</span>
+      <div onclick="navigateTab('tab-increment')" class="cursor-pointer bg-white rounded-2xl p-3 border border-blue-200/90 shadow-sm active:scale-[0.99] transition">
+        <div class="flex items-center justify-between mb-1.5">
+          <div class="flex items-center gap-1.5">
+            <span class="w-6 h-6 rounded-lg bg-brand-blue text-white flex items-center justify-center text-[11px]"><i class="fa-solid fa-chart-line"></i></span>
+            <span class="text-xs font-extrabold text-slate-800">वार्षिक वेतन वृद्धि (Increment) लक्ष्य</span>
           </div>
-          <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
-            <span id="dashIncPercent">0%</span> <i class="fa-solid fa-chevron-right text-[8px] ml-0.5"></i>
-          </span>
+          <span class="text-[10px] font-extrabold text-brand-blue bg-blue-50 px-2 py-0.5 rounded-full" id="dashIncPercent">0%</span>
         </div>
         <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mb-1.5">
-          <div id="dashIncBar" class="inc-progress-fill h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full" style="width: 0%;"></div>
+          <div id="dashIncBar" class="h-full bg-gradient-to-r from-brand-blue to-emerald-500 rounded-full transition-all duration-700" style="width: 0%"></div>
         </div>
-        <div class="flex items-center justify-between text-[10.5px] text-slate-600 font-medium">
+        <div class="flex items-center justify-between text-[10px] text-slate-500 font-semibold">
           <span id="dashIncCustText">0 / 36 नए ग्राहक</span>
           <span id="dashIncMonthText">सेवाकाल: 0 / 12 माह</span>
+          <span class="text-brand-lightBlue font-bold">नियम देखें →</span>
         </div>
-      </button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="navigateTab('tab-salary')" class="bg-white border border-slate-200/90 rounded-xl p-2.5 flex items-center justify-between shadow-sm active:bg-slate-50 transition text-left">
+          <div>
+            <span class="text-xs font-bold text-slate-800 block">सैलरी का पूरा हिसाब</span>
+            <span class="text-[10px] text-slate-500">9 पॉइंट्स की लिस्ट व स्लिप</span>
+          </div>
+          <i class="fa-solid fa-chevron-right text-brand-blue text-xs"></i>
+        </button>
+
+        <button type="button" onclick="openIdCardModal()" class="bg-amber-50/70 border border-amber-200 rounded-xl p-2.5 flex items-center justify-between shadow-sm active:bg-amber-100/60 transition text-left">
+          <div>
+            <span class="text-xs font-bold text-amber-950 block">डिजिटल ID कार्ड</span>
+            <span class="text-[10px] text-amber-800">डाउनलोड व शेयर करें</span>
+          </div>
+          <i class="fa-solid fa-id-card text-amber-600 text-sm"></i>
+        </button>
+      </div>
     </div>
 
-    <!-- VIEW 2: BOOKINGS -->
-    <div id="view-bookings" class="tab-view hidden max-w-md mx-auto pt-2">
-      <div class="bg-gradient-to-r from-[#002855] via-[#003366] to-[#0284c7] text-white rounded-2xl p-3.5 shadow-sm mb-3">
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-9 h-9 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center text-amber-300 text-base shrink-0">
-              <i class="fa-solid fa-calendar-check"></i>
-            </span>
-            <div class="min-w-0">
-              <h6 class="font-bold text-sm leading-tight truncate">शादी / फंक्शन बुकिंग्स</h6>
-              <span class="text-[10px] text-blue-200 block">तारीख, ग्राहक, जार, लोकेशन और बकाया हिसाब</span>
+    <!-- ========== TAB 2: WEDDING / FUNCTION BOOKINGS VIEW ========== -->
+    <div id="view-bookings" class="tab-view hidden max-w-md mx-auto pt-2.5 space-y-2.5">
+      <div class="bg-gradient-to-r from-brand-dark via-brand-blue to-brand-lightBlue text-white rounded-2xl p-3.5 shadow-md">
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center text-lg text-amber-300 shrink-0">
+              <i class="fa-solid fa-truck-fast"></i>
+            </div>
+            <div>
+              <h5 class="font-extrabold text-sm leading-tight">शादी व फंक्शन बुकिंग्स</h5>
+              <span class="text-[10.5px] text-blue-100 block">डिलीवरी लोकेशन, जार संख्या और पेमेंट विवरण</span>
             </div>
           </div>
         </div>
-        <div class="grid grid-cols-2 gap-2 mt-3">
+        <div class="grid grid-cols-2 gap-1.5">
           <button id="bookingFilterPending" type="button" onclick="setBookingFilter('Pending')" class="py-1.5 px-3 rounded-xl text-xs font-bold bg-white text-brand-blue shadow-sm transition flex items-center justify-center gap-1.5">
             <span>आगामी / पेंडिंग</span>
             <span id="bookingFilterPendingCount" class="bg-amber-400 text-slate-900 text-[10px] font-extrabold px-1.5 py-0.2 rounded-full">0</span>
           </button>
           <button id="bookingFilterDelivered" type="button" onclick="setBookingFilter('Delivered')" class="py-1.5 px-3 rounded-xl text-xs font-bold bg-white/15 text-white border border-white/20 transition flex items-center justify-center gap-1.5">
-            <span>पूरी हुई</span>
+            <span>पूरी हुई डिलीवरी</span>
             <span id="bookingFilterDeliveredCount" class="bg-white/25 text-white text-[10px] font-extrabold px-1.5 py-0.2 rounded-full">0</span>
           </button>
         </div>
       </div>
 
-      <div id="bookingsListContainer" class="space-y-3 pb-3"></div>
+      <div id="bookingsListContainer" class="space-y-3"></div>
 
-      <div id="bookingsEmptyBox" class="hidden bg-white rounded-2xl p-6 border border-slate-200 text-center shadow-sm">
-        <div class="w-12 h-12 rounded-2xl bg-blue-50 text-brand-blue flex items-center justify-center mx-auto mb-2.5 text-xl">
-          <i class="fa-solid fa-champagne-glasses"></i>
+      <div id="bookingsEmptyBox" class="hidden bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm text-center">
+        <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center text-xl mx-auto mb-2">
+          <i class="fa-solid fa-calendar-xmark"></i>
         </div>
-        <h6 class="text-xs font-bold text-slate-800 mb-1">कोई बुकिंग नहीं मिली</h6>
-        <p id="bookingsEmptyText" class="text-[11px] text-slate-500">अभी कोई आगामी शादी या फंक्शन बुकिंग दर्ज नहीं है।</p>
+        <h6 class="font-bold text-xs text-slate-700">कोई बुकिंग उपलब्ध नहीं है</h6>
+        <p class="text-[10.5px] text-slate-500 mt-0.5" id="bookingsEmptyText">अभी इस श्रेणी में कोई शादी या फंक्शन बुकिंग दर्ज नहीं है।</p>
       </div>
     </div>
 
-    <!-- VIEW 3: SALARY BREAKDOWN -->
-    <div id="view-salary" class="tab-view hidden max-w-md mx-auto pt-2">
-      <button id="openSalarySlipBtn" type="button" onclick="openSalarySlipModal()" class="w-full mb-3 py-2.5 px-3.5 rounded-2xl bg-gradient-to-r from-[#002855] via-[#003366] to-[#0284c7] text-white flex items-center justify-between shadow-md active:scale-[0.98] transition">
-        <span class="flex items-center gap-2.5 text-left">
-          <span class="w-8 h-8 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center text-amber-300 text-sm shrink-0">
-            <i class="fa-solid fa-file-invoice-dollar"></i>
-          </span>
-          <span>
-            <span class="block text-xs font-bold leading-tight">आधिकारिक वेतन पर्ची (Salary Slip)</span>
-            <span class="block text-[9.5px] text-blue-200">PDF / प्रिंट या WhatsApp पर भेजें</span>
-          </span>
-        </span>
-        <span class="text-[10px] bg-white/20 px-2.5 py-1 rounded-full font-bold whitespace-nowrap">
-          खोलें <i class="fa-solid fa-chevron-right text-[8px] ml-0.5"></i>
-        </span>
-      </button>
-
-      <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm mb-3">
-        <div class="flex justify-between items-center border-b border-slate-100 pb-2 mb-3">
-          <div class="flex items-center gap-2">
-            <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs">
-              <i class="fa-solid fa-file-invoice"></i>
-            </span>
-            <h6 class="font-bold text-xs text-slate-800">विस्तृत हिसाब विवरण</h6>
-          </div>
-          <span class="text-[10px] bg-slate-100 text-slate-600 font-semibold px-2 py-0.5 rounded-full" id="vDetailMonth">Month</span>
+    <!-- ========== TAB 3: SALARY BREAKDOWN VIEW ========== -->
+    <div id="view-salary" class="tab-view hidden max-w-md mx-auto pt-2.5 space-y-2.5">
+      <div class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-sm flex items-center justify-between gap-2">
+        <div>
+          <h6 class="font-bold text-xs text-slate-800 flex items-center gap-1.5">
+            <i class="fa-solid fa-list-check text-brand-blue"></i><span>सैलरी का पूरा हिसाब</span>
+          </h6>
+          <span class="text-[10px] font-semibold text-slate-500" id="vDetailMonth">Month</span>
         </div>
+        <button type="button" onclick="openSalarySlipModal()" class="bg-brand-blue hover:bg-blue-900 active:scale-95 text-white text-[11px] font-bold px-3 py-1.5 rounded-xl shadow-sm flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-file-invoice"></i><span>सैलरी स्लिप डाउनलोड</span>
+        </button>
+      </div>
 
-        <div class="space-y-2.5 text-xs">
-          <div class="flex justify-between items-center py-1 border-b border-slate-50">
-            <span class="font-medium">1. मूल फिक्स वेतन</span>
-            <strong class="font-bold text-slate-800" id="item1">₹0</strong>
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+        <div class="divide-y divide-slate-100 text-xs">
+          <div class="px-3.5 py-2.5 flex items-center justify-between">
+            <div><strong class="text-slate-800 block">1. मूल फिक्स वेतन</strong><small class="text-[10px] text-slate-500">मासिक निर्धारित वेतन</small></div>
+            <div class="font-extrabold text-slate-800" id="item1">₹0</div>
           </div>
-          <div class="border-b border-slate-50 pb-1">
-            <div class="flex justify-between items-center cursor-pointer" onclick="toggleAccordion('regBox')">
+
+          <div>
+            <div class="px-3.5 py-2.5 flex items-center justify-between cursor-pointer hover:bg-slate-50" onclick="toggleAccordion('regDrawer')">
               <div>
-                <strong class="text-slate-800">2. नई रेगुलर टंकी इंसेंटिव</strong>
-                <i class="fa-solid fa-chevron-down text-emerald-600 text-[10px] ml-1"></i>
-                <div class="text-[10.5px] text-emerald-600" id="regCountLabel">0 टंकी • सूची देखें ▾</div>
+                <strong class="text-slate-800 block">2. नई रेगुलर टंकी इंसेंटिव</strong>
+                <small class="text-[10px] text-brand-lightBlue font-semibold" id="regCountLabel">0 टंकी जुड़ीं • सूची देखें ▾</small>
               </div>
-              <strong class="text-emerald-600" id="regTotalAmount">+₹0</strong>
+              <div class="font-extrabold text-emerald-600" id="regTotalAmount">+₹0</div>
             </div>
-            <div id="regBox" class="bg-emerald-50/50 border border-emerald-100 rounded-xl p-2.5 mt-2 hidden max-h-40 overflow-y-auto">
-              <span class="text-[10px] font-bold text-emerald-800 block mb-1">📌 जुड़ी हुई नई रेगुलर टंकियां:</span>
+            <div id="regDrawer" class="hidden bg-slate-50 px-3.5 py-2 border-t border-slate-100 text-[11px]">
+              <div class="font-bold text-brand-blue mb-1">रेगुलर ग्राहकों का विवरण:</div>
               <div id="regListItems" class="space-y-1"></div>
             </div>
           </div>
-          <div class="border-b border-slate-50 pb-1">
-            <div class="flex justify-between items-center cursor-pointer" onclick="toggleAccordion('altBox')">
+
+          <div>
+            <div class="px-3.5 py-2.5 flex items-center justify-between cursor-pointer hover:bg-slate-50" onclick="toggleAccordion('altDrawer')">
               <div>
-                <strong class="text-slate-800">3. अल्टरनेटिव टंकी इंसेंटिव</strong>
-                <i class="fa-solid fa-chevron-down text-emerald-600 text-[10px] ml-1"></i>
-                <div class="text-[10.5px] text-emerald-600" id="altCountLabel">0 टंकी • सूची देखें ▾</div>
+                <strong class="text-slate-800 block">3. नई अल्टरनेटिव टंकी</strong>
+                <small class="text-[10px] text-brand-lightBlue font-semibold" id="altCountLabel">0 टंकी जुड़ी • सूची देखें ▾</small>
               </div>
-              <strong class="text-emerald-600" id="altTotalAmount">+₹0</strong>
+              <div class="font-extrabold text-emerald-600" id="altTotalAmount">+₹0</div>
             </div>
-            <div id="altBox" class="bg-emerald-50/50 border border-emerald-100 rounded-xl p-2.5 mt-2 hidden max-h-40 overflow-y-auto">
-              <span class="text-[10px] font-bold text-emerald-800 block mb-1">📌 जुड़ी हुई अल्टरनेटिव टंकियां:</span>
+            <div id="altDrawer" class="hidden bg-slate-50 px-3.5 py-2 border-t border-slate-100 text-[11px]">
+              <div class="font-bold text-brand-blue mb-1">अल्टरनेटिव ग्राहकों का विवरण:</div>
               <div id="altListItems" class="space-y-1"></div>
             </div>
           </div>
-          <div class="flex justify-between items-center py-1 border-b border-slate-50">
-            <div>
-              <strong class="text-slate-800">4. 200 टंकी बुकिंग धमाका</strong>
-              <div class="text-[10.5px] text-slate-500">टारगेट इंसेंटिव</div>
-            </div>
-            <strong class="text-emerald-600" id="item4">+₹0</strong>
+
+          <div class="px-3.5 py-2.5 flex items-center justify-between">
+            <div><strong class="text-slate-800 block">4. बुकिंग व टारगेट बोनस</strong><small class="text-[10px] text-slate-500">10+ टंकी पर ₹50 प्रति ग्राहक</small></div>
+            <div class="font-extrabold text-emerald-600" id="item4">+₹0</div>
           </div>
-          <div class="flex justify-between items-center py-1 border-b border-slate-50">
-            <div>
-              <strong class="text-slate-800">5. 100% हाज़िरी इनाम</strong>
-              <div class="text-[10.5px] text-slate-500" id="item5Desc">0 छुट्टी बोनस</div>
-            </div>
-            <strong class="text-emerald-600" id="item5">+₹0</strong>
+
+          <div class="px-3.5 py-2.5 flex items-center justify-between">
+            <div><strong class="text-slate-800 block">5. 100% उपस्थिति इनाम</strong><small class="text-[10px] text-slate-500" id="item5Desc">0 छुट्टी पर नकद बोनस</small></div>
+            <div class="font-extrabold text-emerald-600" id="item5">+₹0</div>
           </div>
-          <div class="flex justify-between items-center py-1 border-b border-slate-50">
-            <div>
-              <strong class="text-slate-800">6. छुट्टी / हाफ डे वेतन कटौती</strong>
-              <div class="text-[10.5px] text-slate-500" id="item6Desc">0 दिन अनुपस्थित</div>
-            </div>
-            <strong class="text-rose-600" id="item6">-₹0</strong>
+
+          <div class="px-3.5 py-2.5 flex items-center justify-between">
+            <div><strong class="text-slate-800 block">6. छुट्टी एवं हाफ-डे कटौती</strong><small class="text-[10px] text-slate-500" id="item6Desc">0 दिन अनुपस्थित</small></div>
+            <div class="font-extrabold text-rose-600" id="item6">-₹0</div>
           </div>
-          <div class="flex justify-between items-center py-1 border-b border-slate-50">
-            <div>
-              <strong class="text-slate-800">7. पानी न पहुंचाने पर कटौती</strong>
-              <div class="text-[10.5px] text-slate-500" id="item7Desc">छूटी डिलीवरी जुर्माना</div>
-            </div>
-            <strong class="text-rose-600" id="item7">-₹0</strong>
+
+          <div class="px-3.5 py-2.5 flex items-center justify-between">
+            <div><strong class="text-slate-800 block">7. छूटी डिलीवरी (Missed)</strong><small class="text-[10px] text-slate-500" id="item7Desc">कोई शिकायत नहीं</small></div>
+            <div class="font-extrabold text-rose-600" id="item7">-₹0</div>
           </div>
-          <div class="flex justify-between items-center py-1 border-b border-slate-50">
-            <div>
-              <strong class="text-slate-800">8. लापरवाही पर हर्जाना</strong>
-              <div class="text-[10.5px] text-slate-500">जार गुम / लापरवाही</div>
-            </div>
-            <strong class="text-rose-600" id="item8">-₹0</strong>
+
+          <div class="px-3.5 py-2.5 flex items-center justify-between">
+            <div><strong class="text-slate-800 block">8. लापरवाही / नुकसान पेनल्टी</strong><small class="text-[10px] text-slate-500" id="item8Desc">जार या ग्राहक नुकसान</small></div>
+            <div class="font-extrabold text-rose-600" id="item8">-₹0</div>
           </div>
-          <div class="flex justify-between items-center py-1 border-b border-slate-50">
-            <div>
-              <strong class="text-slate-800">9. लिया गया एडवांस + खर्चा</strong>
-              <div class="text-[10.5px] text-slate-500">कार्यालय अग्रिम</div>
-            </div>
-            <strong class="text-rose-600" id="item9">-₹0</strong>
+
+          <div class="px-3.5 py-2.5 flex items-center justify-between">
+            <div><strong class="text-slate-800 block">9. एडवांस + दैनिक खर्चा</strong><small class="text-[10px] text-slate-500">महीने के बीच लिया गया पैसा</small></div>
+            <div class="font-extrabold text-rose-600" id="item9">-₹0</div>
           </div>
-          <div class="pt-2">
-            <div class="flex justify-between items-center py-1">
-              <span class="font-bold text-slate-800 text-xs">कुल शुद्ध देय (Net Payable):</span>
-              <span class="font-extrabold text-brand-blue text-sm" id="finalInHandBottom">₹0</span>
-            </div>
-            <div class="flex justify-between items-center text-[11px] text-slate-600 py-0.5">
-              <span>भुगतान हुआ (Paid):</span>
-              <strong class="text-slate-800" id="bottomPaidText">₹0</strong>
-            </div>
-            <div class="flex justify-between items-center text-[11px] py-0.5">
-              <strong class="text-amber-700">शेष बकाया (Due):</strong>
-              <strong class="text-rose-600" id="bottomDueText">₹0</strong>
-            </div>
+        </div>
+
+        <div class="bg-blue-50/70 px-3.5 py-3 border-t border-blue-100">
+          <div class="flex items-center justify-between">
+            <span class="font-extrabold text-xs text-brand-blue">कुल शुद्ध देय (Net Payable)</span>
+            <span class="font-extrabold text-lg text-brand-blue" id="finalInHandBottom">₹0</span>
+          </div>
+          <div class="flex items-center justify-between text-[11px] font-bold mt-1 pt-1 border-t border-blue-200/60">
+            <span class="text-emerald-700">भुगतान हुआ: <strong id="bottomPaidText">₹0</strong></span>
+            <span class="text-rose-600">बकाया: <strong id="bottomDueText">₹0</strong></span>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- VIEW 4: CAREER REPORT & INCREMENT -->
-    <div id="view-increment" class="tab-view hidden max-w-md mx-auto pt-2 space-y-3">
-
-      <!-- 4-BOX CAREER SUMMARY CARD -->
-      <div class="bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-sm">
-        <div class="bg-gradient-to-r from-[#002855] via-[#003366] to-[#0284c7] text-white px-4 py-3 flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-8 h-8 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center text-amber-300 text-sm shrink-0">
-              <i class="fa-solid fa-award"></i>
+    <!-- ========== TAB 4: CAREER REPORT & INCREMENT VIEW ========== -->
+    <div id="view-increment" class="tab-view hidden max-w-md mx-auto pt-2.5 space-y-2.5">
+      <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm space-y-2.5">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-8 h-8 rounded-xl bg-brand-blue text-amber-300 flex items-center justify-center text-sm shadow-sm">
+              <i class="fa-solid fa-medal"></i>
             </span>
-            <div class="min-w-0">
-              <h6 class="font-bold text-xs leading-tight truncate">भारत पेयजल के साथ मेरा सफर</h6>
-              <span id="repJoinDateLabel" class="text-[9.5px] text-blue-200 block">जुड़ने की तिथि: ----</span>
+            <div>
+              <h6 class="font-extrabold text-xs text-slate-900">भारत पेयजल के साथ मेरा सफर</h6>
+              <span class="text-[10px] text-slate-500 font-semibold" id="repJoinDateLabel">जुड़ने की तिथि: ----</span>
             </div>
           </div>
-          <span class="bg-white/15 border border-white/25 text-amber-300 text-[9.5px] font-bold px-2.5 py-0.5 rounded-full whitespace-nowrap">
-            कुल रिकॉर्ड
-          </span>
+          <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-[9.5px] font-extrabold px-2 py-0.5 rounded-full">कुल रिपोर्ट</span>
         </div>
 
-        <div class="p-3.5 grid grid-cols-2 gap-2.5">
-          <div class="bg-blue-50/70 border border-blue-200/80 rounded-xl p-3">
-            <span class="text-[10.5px] font-bold text-brand-blue block mb-1">
-              <i class="fa-solid fa-clock mr-1"></i> कुल समय
-            </span>
-            <strong id="repTotalTenure" class="block text-sm font-extrabold text-slate-900 leading-tight">0 माह</strong>
-            <span id="repTenureSub" class="block text-[9.5px] text-slate-500 font-medium mt-0.5">भारत पेयजल के साथ</span>
+        <div class="grid grid-cols-2 gap-2">
+          <div class="bg-blue-50/60 border border-blue-200/80 rounded-xl p-2.5">
+            <span class="text-[10px] font-bold text-brand-blue block">⏳ कुल सेवाकाल</span>
+            <strong class="text-sm font-extrabold text-slate-900 block mt-0.5" id="repTotalTenure">0 माह</strong>
+            <small class="text-[9.5px] text-slate-500 font-medium" id="repTenureSub">भारत पेयजल के साथ</small>
           </div>
-
-          <div class="bg-emerald-50/70 border border-emerald-200/80 rounded-xl p-3">
-            <span class="text-[10.5px] font-bold text-emerald-800 block mb-1">
-              <i class="fa-solid fa-indian-rupee-sign mr-1"></i> कुल इंसेंटिव कमाया
-            </span>
-            <strong id="repTotalIncentive" class="block text-sm font-extrabold text-emerald-600 leading-tight">₹0</strong>
-            <span class="block text-[9.5px] text-slate-500 font-medium mt-0.5">अब तक की कुल कमाई</span>
+          <div class="bg-emerald-50/60 border border-emerald-200/80 rounded-xl p-2.5">
+            <span class="text-[10px] font-bold text-emerald-800 block">🎁 कुल इंसेंटिव कमाया</span>
+            <strong class="text-sm font-extrabold text-emerald-600 block mt-0.5" id="repTotalIncentive">₹0</strong>
+            <small class="text-[9.5px] text-slate-500 font-medium">अब तक का कुल इनाम</small>
           </div>
-
-          <div class="bg-sky-50/70 border border-sky-200/80 rounded-xl p-3">
-            <span class="text-[10.5px] font-bold text-sky-800 block mb-1">
-              <i class="fa-solid fa-users mr-1"></i> कुल ग्राहक जोड़े
-            </span>
-            <strong id="repTotalCustomers" class="block text-sm font-extrabold text-slate-900 leading-tight">0 ग्राहक</strong>
-            <span id="repCustSplit" class="block text-[9.5px] text-slate-500 font-medium mt-0.5">0 रेगुलर + 0 अल्टरनेटिव</span>
+          <div class="bg-amber-50/60 border border-amber-200/80 rounded-xl p-2.5">
+            <span class="text-[10px] font-bold text-amber-900 block">👥 कुल ग्राहक जोड़े</span>
+            <strong class="text-sm font-extrabold text-slate-900 block mt-0.5" id="repTotalCustomers">0 ग्राहक</strong>
+            <small class="text-[9.5px] text-slate-500 font-medium" id="repCustSplit">0 रेगुलर + 0 अल्टरनेटिव</small>
           </div>
-
-          <div class="bg-amber-50/80 border border-amber-200/90 rounded-xl p-3">
-            <span class="text-[10.5px] font-bold text-amber-800 block mb-1">
-              <i class="fa-solid fa-trophy mr-1"></i> इंक्रीमेंट मिला
-            </span>
-            <strong id="repIncrementCount" class="block text-sm font-extrabold text-amber-700 leading-tight">0 बार</strong>
-            <span id="repIncrementSub" class="block text-[9.5px] text-slate-600 font-medium mt-0.5">पहला लक्ष्य प्रगति पर</span>
+          <div class="bg-purple-50/60 border border-purple-200/80 rounded-xl p-2.5">
+            <span class="text-[10px] font-bold text-purple-900 block">📈 वेतन वृद्धि (Increment)</span>
+            <strong class="text-sm font-extrabold text-purple-700 block mt-0.5" id="repIncrementCount">0 बार</strong>
+            <small class="text-[9.5px] text-slate-500 font-medium" id="repIncrementSub">वार्षिक लक्ष्य के आधार पर</small>
           </div>
         </div>
       </div>
 
-      <!-- LIVE INCREMENT PROGRESS TRACKER -->
-      <div class="inc-tracker-card bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-sm">
-        <div class="bg-gradient-to-r from-[#002855] via-[#003366] to-[#0284c7] text-white px-4 py-3 flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-8 h-8 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center text-amber-300 text-sm shrink-0">
-              <i class="fa-solid fa-chart-line"></i>
-            </span>
-            <div class="min-w-0">
-              <h6 class="font-bold text-xs leading-tight truncate">मेरी वेतन वृद्धि प्रगति</h6>
-              <span class="text-[9.5px] text-blue-200 block">Live Increment Tracker</span>
+      <div class="bg-white rounded-2xl border border-blue-200/90 shadow-sm overflow-hidden">
+        <div class="bg-gradient-to-r from-brand-dark via-brand-blue to-brand-lightBlue text-white p-3.5 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center text-lg text-amber-300 shrink-0"><i class="fa-solid fa-chart-line"></i></div>
+            <div>
+              <h5 class="font-extrabold text-sm leading-tight">वार्षिक वेतन वृद्धि (Increment)</h5>
+              <span class="text-[10.5px] text-blue-100 block">1 वर्ष पूर्ण होने पर स्थायी फिक्स सैलरी बढ़ोतरी</span>
             </div>
           </div>
-          <span id="incOverallBadge" class="inline-block bg-amber-400 text-slate-900 text-[10px] font-extrabold px-2.5 py-1 rounded-full whitespace-nowrap shadow-sm">
-            प्रगति पर
-          </span>
+          <div class="text-right shrink-0">
+            <span id="incOverallBadge" class="inline-block bg-amber-400 text-slate-900 text-[10px] font-extrabold px-2.5 py-1 rounded-full whitespace-nowrap shadow-sm">प्रगति पर</span>
+          </div>
         </div>
 
         <div class="p-3.5 space-y-3">
-          <div class="bg-emerald-50/70 border border-emerald-200/80 rounded-xl p-3">
-            <div class="flex items-start justify-between gap-2 mb-2">
-              <div class="min-w-0">
-                <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-700 block mb-0.5">
-                  <i class="fa-solid fa-user-plus mr-1"></i> लक्ष्य 1 • नए ग्राहक
-                </span>
-                <p id="incCustProgressLabel" class="text-xs font-extrabold text-slate-800 leading-snug">
-                  आपकी वेतन वृद्धि प्रगति: 0 / 36 नए ग्राहक पूरे (0%)
-                </p>
+          <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3 space-y-2.5">
+            <div>
+              <div class="flex items-center justify-between text-xs mb-1">
+                <span class="font-bold text-slate-800" id="incCustProgressLabel">आपकी वेतन वृद्धि प्रगति: 0 / 36 नए ग्राहक पूरे (0%)</span>
+                <span class="font-extrabold text-brand-blue" id="incCustPercentBadge">0%</span>
               </div>
-              <span id="incCustPercentBadge" class="shrink-0 bg-emerald-600 text-white text-[10.5px] font-extrabold px-2 py-0.5 rounded-full">0%</span>
-            </div>
-            <div class="w-full h-3 bg-white border border-emerald-200 rounded-full overflow-hidden p-0.5">
-              <div id="incCustBar" class="inc-progress-fill h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full" style="width: 0%;"></div>
-            </div>
-            <div class="flex items-center justify-between mt-1.5 text-[10px]">
-              <span id="incCustHint" class="text-emerald-800 font-semibold">लक्ष्य पूरा करने के लिए 36 नए ग्राहक जोड़ें</span>
-              <span class="text-slate-500 font-bold">लक्ष्य: 36</span>
-            </div>
-          </div>
-
-          <div class="bg-blue-50/70 border border-blue-200/80 rounded-xl p-3">
-            <div class="flex items-start justify-between gap-2 mb-2">
-              <div class="min-w-0">
-                <span class="text-[10px] font-bold uppercase tracking-wider text-brand-blue block mb-0.5">
-                  <i class="fa-solid fa-calendar-check mr-1"></i> लक्ष्य 2 • सेवाकाल
-                </span>
-                <p id="incMonthProgressLabel" class="text-xs font-extrabold text-slate-800 leading-snug">
-                  सेवाकाल: 0 / 12 माह पूरे
-                </p>
+              <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden p-0.5">
+                <div id="incCustBar" class="h-full bg-gradient-to-r from-brand-blue via-brand-lightBlue to-emerald-500 rounded-full transition-all duration-700 ease-out" style="width: 0%"></div>
               </div>
-              <span id="incMonthPercentBadge" class="shrink-0 bg-brand-blue text-white text-[10.5px] font-extrabold px-2 py-0.5 rounded-full">0%</span>
+              <div class="flex justify-between text-[10px] text-slate-500 mt-1 font-medium">
+                <span id="incCustHint">लक्ष्य पूरा करने के लिए 36 नए ग्राहक जोड़ें</span><span>लक्ष्य: 36 ग्राहक</span>
+              </div>
             </div>
-            <div class="w-full h-3 bg-white border border-blue-200 rounded-full overflow-hidden p-0.5">
-              <div id="incMonthBar" class="inc-progress-fill h-full bg-gradient-to-r from-[#003366] to-[#0284c7] rounded-full" style="width: 0%;"></div>
+
+            <div class="pt-2 border-t border-slate-200/70">
+              <div class="flex items-center justify-between text-xs mb-1">
+                <span class="font-bold text-slate-700" id="incMonthProgressLabel">सेवाकाल: 0 / 12 माह पूरे</span>
+                <span class="font-extrabold text-emerald-600" id="incMonthPercentBadge">0%</span>
+              </div>
+              <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                <div id="incMonthBar" class="h-full bg-emerald-500 rounded-full transition-all duration-700 ease-out" style="width: 0%"></div>
+              </div>
+              <div class="flex justify-between text-[10px] text-slate-500 mt-1 font-medium">
+                <span id="incMonthHint">निरंतर सेवा प्रगति</span><span>लक्ष्य: 12 माह (1 वर्ष)</span>
+              </div>
             </div>
-            <div class="flex items-center justify-between mt-1.5 text-[10px]">
-              <span id="incMonthHint" class="text-slate-600 font-semibold">वार्षिक समीक्षा में 12 माह शेष</span>
-              <span class="text-slate-500 font-bold">लक्ष्य: 12 माह</span>
+
+            <div id="incSummaryBox" class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 flex items-center gap-2">
+              <i class="fa-solid fa-lightbulb text-amber-500 text-sm shrink-0"></i>
+              <p class="text-[10.5px] text-amber-900 font-medium leading-snug" id="incSummaryText">हर माह औसतन 3 नए ग्राहक जोड़कर आप आसानी से वार्षिक वेतन वृद्धि का लक्ष्य पूरा कर सकते हैं!</p>
             </div>
           </div>
 
-          <div id="incSummaryBox" class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 flex items-center gap-2">
-            <i class="fa-solid fa-rocket text-amber-600 text-sm shrink-0"></i>
-            <p id="incSummaryText" class="text-[10.5px] text-amber-900 font-medium leading-snug">
-              हर माह औसतन 3 नए ग्राहक जोड़कर आप आसानी से वार्षिक वेतन वृद्धि का लक्ष्य पूरा कर सकते हैं!
-            </p>
-          </div>
-        </div>
-      </div>
+          <div class="space-y-2">
+            <div class="text-[11px] font-extrabold text-brand-blue uppercase tracking-wide flex items-center gap-1.5">
+              <i class="fa-solid fa-clipboard-check"></i><span>पात्रता की 2 अनिवार्य शर्तें</span>
+            </div>
 
-      <!-- INCREMENT POLICY RULES -->
-      <div class="bg-white rounded-2xl p-4 border border-emerald-200 shadow-sm mb-3">
-        <div class="flex items-center gap-2.5 mb-2">
-          <span class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-sm shadow-sm">
-            <i class="fa-solid fa-arrow-trend-up"></i>
-          </span>
-          <div>
-            <h6 class="font-bold text-xs text-slate-800 leading-tight">वार्षिक वेतन वृद्धि नीति (Increment)</h6>
-            <span class="text-[9.5px] text-slate-400">Annual Appraisal & Career Growth</span>
-          </div>
-        </div>
-        <p class="text-slate-600 text-[11.5px] mb-3 leading-relaxed">
-          भारत पेयजल में आपकी निष्ठा और सेवा का सम्मान करते हुए वार्षिक वेतन वृद्धि की जाती है। <strong>सैलरी इंक्रीमेंट</strong> के लिए निम्नलिखित <strong>2 अनिवार्य शर्तें</strong> हैं:
-        </p>
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex gap-2.5 mb-2">
-          <div class="w-6 h-6 rounded-full bg-blue-100 text-brand-blue flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">1</div>
-          <div class="min-w-0 flex-1">
-            <div class="flex justify-between items-center gap-1 mb-0.5">
-              <strong class="text-xs text-slate-800">1 वर्ष का पूर्ण सेवाकाल</strong>
-              <span id="incCond1Badge" class="text-[9px] bg-slate-200 text-slate-700 font-bold px-2 py-0.5 rounded-full whitespace-nowrap">0 / 12 माह</span>
+            <div class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 bg-white">
+              <div class="w-7 h-7 rounded-lg bg-blue-50 text-brand-blue flex items-center justify-center font-extrabold text-xs shrink-0 mt-0.5">1</div>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-1">
+                  <strong class="text-xs font-bold text-slate-800">1 वर्ष (12 माह) की निरंतर सेवा</strong>
+                  <span id="incCond1Badge" class="text-[9px] bg-slate-100 text-slate-600 font-bold px-2 py-0.5 rounded-full whitespace-nowrap">जांच जारी</span>
+                </div>
+                <p class="text-[10.5px] text-slate-500 mt-0.5 leading-relaxed">प्लांट के साथ 12 महीने की सक्रिय और अनुशासित सेवा पूरी होनी चाहिए।</p>
+              </div>
             </div>
-            <p class="text-[11px] text-slate-500 leading-snug">कम से कम 1 वर्ष (12 माह) का निरंतर, अनुशासित एवं समर्पित कार्यकाल पूरा होना आवश्यक है।</p>
-          </div>
-        </div>
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex gap-2.5 mb-3">
-          <div class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">2</div>
-          <div class="min-w-0 flex-1">
-            <div class="flex justify-between items-center gap-1 mb-0.5">
-              <strong class="text-xs text-slate-800">न्यूनतम 36 नए ग्राहक</strong>
-              <span id="incCond2Badge" class="text-[9px] bg-emerald-100 text-emerald-700 font-bold px-2 py-0.5 rounded-full whitespace-nowrap">0 / 36 ग्राहक</span>
+
+            <div class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 bg-white">
+              <div class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center font-extrabold text-xs shrink-0 mt-0.5">2</div>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-1">
+                  <strong class="text-xs font-bold text-slate-800">साल भर में न्यूनतम 36 नए ग्राहक</strong>
+                  <span id="incCond2Badge" class="text-[9px] bg-slate-100 text-slate-600 font-bold px-2 py-0.5 rounded-full whitespace-nowrap">0 / 36</span>
+                </div>
+                <p class="text-[10.5px] text-slate-500 mt-0.5 leading-relaxed">12 महीनों में कम से कम <strong>36 नए ग्राहक (टंकी)</strong> जोड़ना अनिवार्य है (औसतन सिर्फ 3 ग्राहक प्रति माह)।</p>
+              </div>
             </div>
-            <p class="text-[11px] text-slate-500 leading-snug">पूरे सेवा वर्ष के दौरान न्यूनतम 36 नए सक्रिय ग्राहक जोड़ना अनिवार्य है (औसतन केवल 3 ग्राहक प्रति माह)।</p>
           </div>
-        </div>
-        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 flex items-center gap-2">
-          <i class="fa-solid fa-circle-check text-emerald-600 text-sm shrink-0"></i>
-          <p class="text-[10.5px] text-emerald-900 leading-tight">दोनों शर्तें पूर्ण होने पर वार्षिक समीक्षा में आपकी सैलरी में सम्मानजनक वृद्धि (Increment) की जाएगी।</p>
+
+          <div class="bg-blue-50/70 border border-blue-200/80 rounded-xl p-3 flex items-start gap-2.5">
+            <div class="w-8 h-8 rounded-xl bg-brand-blue text-white flex items-center justify-center text-xs shrink-0 mt-0.5"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+            <div>
+              <strong class="text-xs font-extrabold text-brand-blue block">वेतन वृद्धि (Increment) का लाभ</strong>
+              <p class="text-[10.5px] text-slate-600 mt-0.5 leading-relaxed">उपरोक्त दोनों शर्तें पूरी होने पर आपकी मासिक <strong>फिक्स सैलरी (Base Salary)</strong> में स्थायी बढ़ोतरी की जाएगी। इसके अलावा हर नए ग्राहक पर मिलने वाला मासिक इंसेंटिव पहले की तरह अलग से मिलता रहेगा।</p>
+            </div>
+          </div>
         </div>
       </div>
     </div>
+
   </main>
 
-  <!-- ================= 4. BOTTOM NAV (4 TABS) ================= -->
+  <!-- ================= 4. BOTTOM NAVIGATION BAR ================= -->
   <nav id="bottomNav" class="fixed bottom-0 left-0 right-0 h-14 bg-white/95 backdrop-blur-md border-t border-slate-200 flex items-center justify-around z-30 px-1 shadow-lg">
     <button class="nav-tab active flex flex-col items-center justify-center flex-1 py-1 text-slate-400 transition" onclick="navigateTab('tab-dashboard')" id="btn-tab-dashboard">
-      <i class="fa-solid fa-house text-base mb-0.5"></i>
-      <span class="text-[9.5px] font-bold whitespace-nowrap">डैशबोर्ड</span>
+      <i class="fa-solid fa-house text-base mb-0.5"></i><span class="text-[9.5px] font-bold whitespace-nowrap">डैशबोर्ड</span>
     </button>
+
     <button class="nav-tab flex flex-col items-center justify-center flex-1 py-1 text-slate-400 transition relative" onclick="navigateTab('tab-bookings')" id="btn-tab-bookings">
       <div class="relative inline-flex items-center justify-center">
         <i class="fa-solid fa-truck-fast text-base mb-0.5"></i>
@@ -695,309 +638,292 @@
       </div>
       <span class="text-[9.5px] font-bold whitespace-nowrap">बुकिंग्स</span>
     </button>
+
     <button class="nav-tab flex flex-col items-center justify-center flex-1 py-1 text-slate-400 transition" onclick="navigateTab('tab-salary')" id="btn-tab-salary">
-      <i class="fa-solid fa-wallet text-base mb-0.5"></i>
-      <span class="text-[9.5px] font-bold whitespace-nowrap">वेतन हिसाब</span>
+      <i class="fa-solid fa-indian-rupee-sign text-base mb-0.5"></i><span class="text-[9.5px] font-bold whitespace-nowrap">सैलरी हिसाब</span>
     </button>
+
     <button class="nav-tab flex flex-col items-center justify-center flex-1 py-1 text-slate-400 transition" onclick="navigateTab('tab-increment')" id="btn-tab-increment">
-      <i class="fa-solid fa-award text-base mb-0.5"></i>
-      <span class="text-[9.5px] font-bold whitespace-nowrap">रिपोर्ट/नियम</span>
+      <i class="fa-solid fa-chart-line text-base mb-0.5"></i><span class="text-[9.5px] font-bold whitespace-nowrap">रिपोर्ट</span>
+    </button>
+
+    <button class="nav-tab flex flex-col items-center justify-center flex-1 py-1 text-slate-400 transition" onclick="openIdCardModal()" id="btn-tab-idcard">
+      <i class="fa-solid fa-id-card text-base mb-0.5"></i><span class="text-[9.5px] font-bold whitespace-nowrap">ID कार्ड</span>
     </button>
   </nav>
 
-  <!-- ================= 5. LOGIN MODAL ================= -->
-  <div id="loginModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl relative border border-slate-100">
-      <div class="text-center mb-4">
-        <div class="w-14 h-14 bg-blue-50 text-brand-blue rounded-2xl flex items-center justify-center mx-auto mb-2 text-2xl shadow-sm">
-          <i class="fa-solid fa-user-shield text-brand-aqua"></i>
-        </div>
-        <h4 class="font-extrabold text-slate-800 text-lg">जल मित्र लॉगिन</h4>
-        <p class="text-xs text-slate-500">मोबाइल नंबर या Staff ID और PIN दर्ज करें</p>
-      </div>
-      <div class="mb-3">
-        <label class="block text-[11px] font-bold text-slate-600 mb-1">मोबाइल नंबर या STAFF ID</label>
-        <div class="flex items-center bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus-within:border-brand-blue focus-within:bg-white transition">
-          <i class="fa-solid fa-phone text-slate-400 text-xs mr-2"></i>
-          <input type="text" id="inputId" class="w-full bg-transparent text-xs sm:text-sm font-semibold outline-none text-slate-800" placeholder="उदा: 7860393191 या BP001">
-        </div>
-      </div>
-      <div class="mb-3">
-        <label class="block text-[11px] font-bold text-slate-600 mb-1">4-अंकों का PIN</label>
-        <div class="flex items-center bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus-within:border-brand-blue focus-within:bg-white transition">
-          <i class="fa-solid fa-lock text-slate-400 text-xs mr-2"></i>
-          <input type="password" id="inputPin" class="w-full bg-transparent text-center tracking-widest text-sm font-bold outline-none text-slate-800" maxlength="6" placeholder="••••" inputmode="numeric">
-          <button type="button" class="text-slate-400 hover:text-slate-600 p-1" onclick="togglePinVisibility()">
-            <i class="fa-solid fa-eye text-xs" id="eyeIcon"></i>
-          </button>
-        </div>
-      </div>
-      <div class="flex items-center justify-between mb-4">
-        <label class="flex items-center gap-2 cursor-pointer">
-          <input type="checkbox" id="rememberMeCheck" checked class="w-4 h-4 text-brand-blue rounded border-slate-300">
-          <span class="text-[11px] font-medium text-slate-600">मुझे याद रखें (Auto-Login)</span>
-        </label>
-        <span class="text-[10px] text-slate-400">सुरक्षित 🔒</span>
-      </div>
-      <div id="loginErr" class="hidden mb-3 p-2 bg-rose-50 border border-rose-200 text-rose-600 text-xs rounded-xl text-center font-medium"></div>
-      <button id="loginBtn" class="w-full bg-brand-blue hover:bg-blue-900 active:scale-95 text-white py-2.5 rounded-xl font-bold text-xs shadow-md transition flex items-center justify-center gap-1.5" onclick="doLogin()">
-        <span>डैशबोर्ड खोलें</span>
-        <i class="fa-solid fa-arrow-right text-xs"></i>
-      </button>
-      <button id="dismissLoginBtn" class="hidden w-full mt-2 text-slate-400 text-[11px] font-semibold text-center py-1" onclick="hideLoginModal()">रद्द करें</button>
-    </div>
-  </div>
-
-  <!-- ================= 6. DIGITAL ID CARD MODAL ================= -->
-  <div id="idCardModal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4 overflow-y-auto" onclick="if(event.target === this) closeIdCardModal()">
+  <!-- ================= 5. DIGITAL EMPLOYEE ID CARD MODAL ================= -->
+  <div id="idCardModal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-50 hidden items-center justify-center p-3 overflow-y-auto" onclick="if(event.target === this) closeIdCardModal()">
     <div class="w-full max-w-[340px] my-auto">
-      <div class="flex items-center justify-between text-white mb-2.5 px-1">
-        <span class="text-xs font-bold tracking-wide flex items-center gap-1.5">
-          <i class="fa-solid fa-shield-halved text-amber-300"></i> आधिकारिक पहचान पत्र
-        </span>
-        <button type="button" onclick="closeIdCardModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition">
-          <i class="fa-solid fa-xmark text-base"></i>
-        </button>
+      <div class="flex items-center justify-between text-white mb-2 px-1">
+        <span class="text-xs font-bold flex items-center gap-1.5"><i class="fa-solid fa-id-badge text-amber-300"></i> आधिकारिक डिजिटल ID कार्ड</span>
+        <button type="button" onclick="closeIdCardModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition"><i class="fa-solid fa-xmark text-base"></i></button>
       </div>
 
-      <div id="digitalIdCardCapture" class="id-card-shell bg-white rounded-3xl overflow-hidden shadow-2xl border border-slate-200 relative">
-        <div class="grid grid-cols-3 h-1.5 w-full">
-          <div class="bg-[#FF9933]"></div><div class="bg-white"></div><div class="bg-[#138808]"></div>
+      <div id="digitalIdCardCapture" class="id-card-sheet bg-white rounded-3xl overflow-hidden shadow-2xl border-2 border-slate-200 relative">
+        <div class="h-1.5 w-full bg-gradient-to-r from-[#FF9933] via-white to-[#138808]"></div>
+
+        <div class="bg-gradient-to-br from-[#002244] via-[#003366] to-[#0284c7] text-white pt-3.5 pb-11 px-4 text-center relative">
+          <div class="flex items-center justify-center gap-2 mb-1">
+            <img src="logo.png" alt="Logo" class="h-7 w-7 rounded-lg bg-white p-0.5 object-contain shadow">
+            <div class="text-left leading-tight">
+              <span class="font-extrabold text-sm tracking-wide block text-white">भारत पेयजल</span>
+              <span class="text-[9px] text-amber-300 font-bold tracking-wider uppercase block">शुद्ध जल • स्वस्थ भारत</span>
+            </div>
+          </div>
+          <span class="inline-block bg-white/15 border border-white/25 text-[9px] font-bold tracking-widest uppercase px-2.5 py-0.5 rounded-full text-blue-100">अधिकृत पहचान पत्र • IDENTITY CARD</span>
         </div>
-        <div class="bg-gradient-to-br from-[#002855] via-[#003366] to-[#0284c7] text-white px-4 pt-3.5 pb-12 relative overflow-hidden">
-          <div class="flex items-center justify-between relative z-10">
-            <div class="flex items-center gap-2">
-              <div class="w-9 h-9 rounded-xl bg-white p-1 flex items-center justify-center shadow-sm shrink-0">
-                <img src="logo.png" alt="Bharat Peyjal" class="w-full h-full object-contain">
-              </div>
-              <div class="leading-normal">
-                <div class="font-extrabold text-sm leading-tight tracking-tight">भारत पेयजल</div>
-                <div class="text-[8.5px] text-blue-200 tracking-wider uppercase font-semibold">OFFICIAL IDENTITY CARD</div>
+
+        <div class="relative -mt-9 flex justify-center">
+          <div class="relative">
+            <div class="w-20 h-20 rounded-2xl bg-white p-1 shadow-lg border-2 border-amber-400">
+              <div class="w-full h-full rounded-xl bg-gradient-to-br from-blue-50 to-sky-100 flex items-center justify-center overflow-hidden">
+                <img id="idCardAvatar" src="app-icon.png" alt="Jal Mitra" class="w-full h-full object-cover">
               </div>
             </div>
-            <span class="inline-block bg-emerald-500/25 border border-emerald-300/40 text-emerald-200 text-[9.5px] font-bold px-2.5 py-1 rounded-full leading-normal whitespace-nowrap">
-              <i class="fa-solid fa-circle-check text-emerald-300 mr-1"></i>VERIFIED
-            </span>
-          </div>
-        </div>
-        <div class="relative -mt-10 px-4 text-center z-10">
-          <div class="w-20 h-20 rounded-full bg-white p-1 shadow-lg mx-auto relative border-2 border-blue-100">
-            <img id="idCardAvatar" src="app-icon.png" alt="Jal Mitra" class="w-full h-full rounded-full object-cover">
-            <span class="absolute bottom-0 right-0 w-6 h-6 rounded-full bg-emerald-500 border-2 border-white text-white text-center leading-[20px] text-[10px] shadow block">
+            <div class="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs shadow border-2 border-white">
               <i class="fa-solid fa-check"></i>
-            </span>
-          </div>
-          <h3 id="idCardName" class="text-lg font-extrabold text-slate-900 leading-normal mt-2 break-words px-2">जल मित्र</h3>
-          <div class="inline-block bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-bold px-3.5 py-1.5 rounded-full mt-1 leading-normal">
-            <i class="fa-solid fa-droplet text-brand-lightBlue mr-1"></i>अधिकृत जल मित्र (Official Staff)
+            </div>
           </div>
         </div>
-        <div class="px-4 pt-3 pb-3.5">
-          <div class="bg-slate-50 border border-slate-200/90 rounded-2xl p-3 space-y-2 text-[11px] leading-normal">
-            <div class="flex justify-between items-center border-b border-slate-200/70 pb-1.5">
-              <span class="text-slate-500 font-medium">कर्मचारी ID (Staff ID)</span>
-              <strong id="idCardStaffId" class="font-mono text-brand-blue text-xs font-extrabold">BP---</strong>
+
+        <div class="px-4 pt-2.5 pb-3.5 text-center">
+          <h3 class="font-extrabold text-base text-slate-900 leading-snug" id="idCardName">अतिथि</h3>
+          <div class="inline-flex items-center gap-1 bg-blue-50 text-[#003366] border border-blue-200 px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold mt-1">
+            <i class="fa-solid fa-droplet text-sky-500 text-[9px]"></i><span>जल मित्र (डिलीवरी पार्टनर)</span>
+          </div>
+
+          <div class="mt-3 bg-slate-50 border border-slate-200/90 rounded-2xl p-2.5 text-left space-y-1.5 text-[11px]">
+            <div class="flex items-center justify-between border-b border-slate-200/70 pb-1">
+              <span class="text-slate-500 font-semibold">कर्मचारी ID:</span>
+              <strong class="font-extrabold text-[#003366] bg-blue-100/70 px-2 py-0.5 rounded text-[11px]" id="idCardStaffId">BP---</strong>
             </div>
-            <div class="flex justify-between items-center border-b border-slate-200/70 pb-1.5">
-              <span class="text-slate-500 font-medium">पंजीकृत मोबाइल</span>
-              <strong id="idCardPhone" class="text-slate-800 font-bold">पंजीकृत सदस्य</strong>
+            <div class="flex items-center justify-between border-b border-slate-200/70 pb-1">
+              <span class="text-slate-500 font-semibold">मोबाइल नंबर:</span>
+              <strong class="font-bold text-slate-800" id="idCardPhone">पंजीकृत सदस्य</strong>
             </div>
-            <div class="flex justify-between items-center border-b border-slate-200/70 pb-1.5">
-              <span class="text-slate-500 font-medium">जन्म तिथि (DOB)</span>
-              <strong id="idCardDob" class="text-slate-800 font-bold">----</strong>
+            <div class="flex items-center justify-between border-b border-slate-200/70 pb-1">
+              <span class="text-slate-500 font-semibold">जन्म तिथि (DOB):</span>
+              <strong class="font-bold text-slate-800" id="idCardDob">----</strong>
             </div>
-            <div class="flex justify-between items-center border-b border-slate-200/70 pb-1.5">
-              <span class="text-slate-500 font-medium">जुड़ने की तिथि (Joining)</span>
-              <strong id="idCardJoinDate" class="text-slate-800 font-bold">----</strong>
+            <div class="flex items-center justify-between border-b border-slate-200/70 pb-1">
+              <span class="text-slate-500 font-semibold">जुड़ने की तिथि:</span>
+              <strong class="font-bold text-slate-800" id="idCardJoinDate">----</strong>
             </div>
-            <div class="flex justify-between items-center border-b border-slate-200/70 pb-1.5">
-              <span class="text-slate-500 font-medium">विभाग (Department)</span>
-              <strong class="text-slate-800 font-bold">शुद्ध पेयजल वितरण</strong>
-            </div>
-            <div class="flex justify-between items-center border-b border-slate-200/70 pb-1.5">
-              <span class="text-slate-500 font-medium">सेवा स्थिति (Status)</span>
-              <strong class="text-emerald-600 font-bold inline-block leading-normal">
-                <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block align-middle mr-1"></span>सक्रिय (Active)
-              </strong>
-            </div>
-            <div class="flex justify-between items-center">
-              <span class="text-slate-500 font-medium">सत्यापन माह (Cycle)</span>
-              <strong id="idCardMonth" class="text-slate-700 font-bold">चालू माह</strong>
+            <div class="flex items-center justify-between">
+              <span class="text-slate-500 font-semibold">सदस्य स्थिति:</span>
+              <strong class="font-extrabold text-emerald-600">● सक्रिय एवं सत्यापित</strong>
             </div>
           </div>
-          <div class="flex items-center justify-between mt-3 px-1 leading-normal">
-            <div class="flex items-center gap-2">
-              <img src="app-icon.png" alt="Seal" class="w-9 h-9 rounded-full opacity-85 border border-slate-200">
-              <div class="leading-normal">
-                <span class="block text-[8.5px] uppercase tracking-wider text-slate-400 font-bold">Official Seal</span>
-                <span class="block text-[10px] font-bold text-slate-700">भारत पेयजल सत्यापित</span>
+
+          <div class="mt-2.5 pt-2 border-t border-dashed border-slate-200 flex items-center justify-between text-left">
+            <div class="flex items-center gap-1.5">
+              <div class="w-7 h-7 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center text-xs"><i class="fa-solid fa-shield-halved"></i></div>
+              <div class="leading-tight">
+                <span class="text-[9px] font-extrabold text-emerald-700 uppercase block">OFFICIAL SEAL</span>
+                <span class="text-[9.5px] font-bold text-slate-700">भारत पेयजल सत्यापित</span>
               </div>
             </div>
-            <div class="text-right leading-normal">
-              <span class="block text-[11px] font-extrabold text-brand-blue italic">Bharat Peyjal</span>
-              <span class="block text-[8.5px] text-slate-400 border-t border-slate-300 pt-0.5 mt-0.5 font-semibold">अधिकृत हस्ताक्षर</span>
+            <div class="text-right leading-tight">
+              <span class="font-serif italic text-[11px] font-extrabold text-[#003366] block">Bharat Peyjal</span>
+              <span class="text-[8.5px] text-slate-400 font-semibold">अधिकृत हस्ताक्षर (प्रबंधन)</span>
             </div>
           </div>
         </div>
-        <div class="bg-[#003366] text-white text-center py-2.5 px-3 leading-normal">
-          <p class="text-[10px] font-bold text-amber-300 tracking-wide">🇮🇳 भारत पेयजल परिवार के गौरवशाली सदस्य</p>
-          <p class="text-[9px] text-blue-200 mt-0.5">हेल्पलाइन: +91 7860393198 • Drink Pure, Live Pure</p>
+
+        <div class="bg-[#003366] text-white px-3 py-2 text-center">
+          <p class="text-[10px] font-bold text-amber-300">🇮🇳 भारत पेयजल परिवार के गौरवशाली सदस्य</p>
+          <p class="text-[9px] text-blue-100 mt-0.5">हेल्पलाइन: 7860393198 • इंस्टाग्राम: @bharatpeyjal</p>
         </div>
       </div>
 
-      <div class="flex items-center justify-center gap-2 mt-2.5">
-        <button type="button" onclick="triggerProfilePhotoPicker()" class="flex-1 bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-900 py-2 px-3 rounded-xl font-bold text-xs shadow flex items-center justify-center gap-1.5 transition">
-          <i class="fa-solid fa-camera"></i>
-          <span id="idPhotoBtnLabel">ID कार्ड पर अपनी फोटो लगाएं</span>
+      <div class="mt-2.5 flex items-center gap-2">
+        <button type="button" onclick="triggerProfilePhotoPicker()" class="flex-1 bg-amber-400 hover:bg-amber-500 active:scale-95 text-slate-900 py-2 px-3 rounded-xl font-extrabold text-xs shadow flex items-center justify-center gap-1.5 transition">
+          <i class="fa-solid fa-camera"></i><span id="idPhotoBtnLabel">अपनी फोटो लगाएं / बदलें</span>
         </button>
-        <button id="removePhotoBtn" type="button" onclick="removeProfilePhoto()" class="hidden bg-rose-500/90 hover:bg-rose-600 active:scale-95 text-white py-2 px-3 rounded-xl font-bold text-xs shadow items-center justify-center gap-1 transition" title="फोटो हटाएं">
+        <button id="removePhotoBtn" type="button" onclick="removeProfilePhoto()" class="hidden bg-white/15 hover:bg-rose-600 text-white py-2 px-3 rounded-xl font-bold text-xs items-center justify-center transition" title="फोटो हटाएं">
           <i class="fa-solid fa-trash-can"></i>
         </button>
       </div>
 
       <div class="grid grid-cols-2 gap-2.5 mt-2">
-        <button id="downloadIdBtn" type="button" onclick="downloadIdCard()" class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white py-2.5 px-3 rounded-xl font-bold text-xs shadow-lg flex items-center justify-center gap-1.5 transition">
-          <i class="fa-solid fa-download"></i>
-          <span>ID डाउनलोड करें</span>
+        <button id="downloadIdBtn" type="button" onclick="downloadIdCard()" class="bg-white hover:bg-slate-50 active:scale-95 text-[#003366] py-2.5 px-3 rounded-xl font-extrabold text-xs shadow-lg flex items-center justify-center gap-1.5 transition">
+          <i class="fa-solid fa-download"></i><span>डाउनलोड (PNG)</span>
         </button>
-        <button id="shareIdBtn" type="button" onclick="shareIdCard()" class="bg-white hover:bg-slate-50 active:scale-95 text-brand-blue py-2.5 px-3 rounded-xl font-bold text-xs shadow-lg flex items-center justify-center gap-1.5 transition">
-          <i class="fa-solid fa-share-nodes"></i>
-          <span>शेयर करें</span>
+        <button id="shareIdBtn" type="button" onclick="shareIdCard()" class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white py-2.5 px-3 rounded-xl font-extrabold text-xs shadow-lg flex items-center justify-center gap-1.5 transition">
+          <i class="fa-solid fa-share-nodes"></i><span>शेयर करें</span>
         </button>
       </div>
-      <button type="button" onclick="closeIdCardModal()" class="w-full mt-2.5 text-white/80 hover:text-white text-xs font-semibold py-1.5 text-center">वापस जाएं</button>
     </div>
   </div>
 
-  <!-- ================= 7. OFFICIAL SALARY SLIP MODAL ================= -->
+  <!-- ================= 6. OFFICIAL SALARY SLIP (PAYSLIP) MODAL ================= -->
   <div id="salarySlipModal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-50 hidden items-start sm:items-center justify-center p-2.5 sm:p-4 overflow-y-auto" onclick="if(event.target === this) closeSalarySlipModal()">
     <div class="w-full max-w-[540px] my-auto py-2">
       <div class="flex items-center justify-between text-white mb-2 px-1">
-        <span class="text-xs font-bold tracking-wide flex items-center gap-1.5">
-          <i class="fa-solid fa-file-invoice-dollar text-amber-300"></i> आधिकारिक वेतन पर्ची
-        </span>
-        <button type="button" onclick="closeSalarySlipModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition">
-          <i class="fa-solid fa-xmark text-base"></i>
-        </button>
+        <span class="text-xs font-bold flex items-center gap-1.5"><i class="fa-solid fa-file-invoice text-amber-300"></i> आधिकारिक मासिक वेतन पर्ची</span>
+        <button type="button" onclick="closeSalarySlipModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition"><i class="fa-solid fa-xmark text-base"></i></button>
       </div>
 
       <div id="salarySlipCapture" class="payslip-sheet bg-white rounded-2xl overflow-hidden shadow-2xl border border-slate-200 text-slate-800">
         <div class="h-1.5 w-full bg-[#003366]"></div>
-        <div class="p-3.5 sm:p-6 space-y-3.5 sm:space-y-4 leading-normal">
+
+        <div class="p-3.5 sm:p-6 space-y-3.5 leading-normal">
           <div class="text-center pb-3 border-b-2 border-slate-700">
-            <img src="logo.png" alt="Bharat Payjal" class="h-10 sm:h-11 w-auto object-contain mx-auto mb-1.5">
-            <p class="text-[9.5px] sm:text-[11px] text-slate-600 font-medium leading-snug">स्वच्छ जल • समृद्ध भारत | हरदोई, उत्तर प्रदेश (पिन: 241001)</p>
-            <p class="text-[9.5px] sm:text-[11px] text-slate-600 font-medium leading-snug mt-0.5">हेल्पलाइन: 7860393198 | ईमेल: hi@bharatpeyjal.in.net</p>
-            <div class="mt-2.5 inline-block bg-slate-50 border border-slate-300 rounded-full px-3.5 py-1 text-[10.5px] sm:text-xs font-bold text-slate-800">
-              मासिक वेतन पर्ची — <span id="slipMonthBadge">November 2026</span>
+            <img src="logo.png" alt="Bharat Peyjal" class="h-10 sm:h-11 w-auto object-contain mx-auto mb-1.5">
+            <p class="text-[9.5px] sm:text-[11px] text-slate-600 font-medium leading-relaxed">स्वच्छ जल • समृद्ध भारत | हरदोई, उत्तर प्रदेश (पिन: 241001)</p>
+            <p class="text-[9.5px] sm:text-[11px] text-slate-600 font-medium leading-relaxed mt-0.5">हेल्पलाइन: 7860393198 | ईमेल: hi@bharatpeyjal.in.net</p>
+            <div class="mt-2 inline-block bg-slate-50 border border-slate-300 rounded-full px-3.5 py-1 text-[10.5px] sm:text-xs font-bold text-slate-800">
+              मासिक वेतन पर्ची (Salary Slip) — <span id="slipMonthBadge">Month</span>
             </div>
           </div>
 
-          <div class="grid grid-cols-2 gap-x-3 sm:gap-x-6 gap-y-2 pb-3 border-b border-slate-200 text-[10.5px] sm:text-xs">
-            <div class="min-w-0">
-              <span class="block text-[9.5px] sm:text-[10.5px] text-slate-500 font-medium">कर्मचारी का नाम:</span>
-              <strong id="slipStaffName" class="block font-extrabold text-slate-900 break-words mt-0.5">अतिथि</strong>
-            </div>
-            <div class="min-w-0">
-              <span class="block text-[9.5px] sm:text-[10.5px] text-slate-500 font-medium">स्टाफ पहचान संख्या (ID):</span>
-              <strong id="slipStaffId" class="block font-extrabold text-slate-900 font-mono mt-0.5">BP---</strong>
-            </div>
-            <div class="min-w-0">
-              <span class="block text-[9.5px] sm:text-[10.5px] text-slate-500 font-medium">पद / भूमिका:</span>
-              <strong class="block font-bold text-slate-800 mt-0.5">जल मित्र (डिलीवरी पार्टनर)</strong>
-            </div>
-            <div class="min-w-0">
-              <span class="block text-[9.5px] sm:text-[10.5px] text-slate-500 font-medium">कार्य क्षेत्र:</span>
-              <strong class="block font-bold text-slate-800 mt-0.5">भारत पेयजल हरदोई 🇮🇳</strong>
-            </div>
+          <div class="grid grid-cols-2 gap-x-4 gap-y-2 pb-3 border-b border-slate-200 text-[10.5px] sm:text-xs">
+            <div><span class="block text-[9.5px] text-slate-500">कर्मचारी का नाम:</span><strong class="font-extrabold text-slate-900" id="slipStaffName">---</strong></div>
+            <div><span class="block text-[9.5px] text-slate-500">स्टाफ ID:</span><strong class="font-extrabold text-slate-900 font-mono" id="slipStaffId">BP---</strong></div>
+            <div><span class="block text-[9.5px] text-slate-500">पद / भूमिका:</span><strong class="font-bold text-slate-800">जल मित्र (डिलीवरी एवं सप्लाई)</strong></div>
+            <div><span class="block text-[9.5px] text-slate-500">कार्य क्षेत्र:</span><strong class="font-bold text-slate-800">हरदोई (उत्तर प्रदेश) 🇮🇳</strong></div>
           </div>
 
           <div class="grid grid-cols-2 gap-3 sm:gap-6 items-stretch">
             <div class="flex flex-col justify-between min-w-0">
               <div>
-                <div class="payslip-col-heading text-[10px] sm:text-[11px] font-extrabold text-emerald-700 tracking-wide border-b-2 border-emerald-500 pb-1 mb-2">अर्जित आय (EARNINGS)</div>
+                <div class="payslip-col-heading text-[10px] sm:text-[11px] font-extrabold text-emerald-700 border-b-2 border-emerald-500 pb-1 mb-2">अर्जित आय (EARNINGS)</div>
                 <div class="payslip-col-text space-y-1.5 text-[9.5px] sm:text-[11.5px]">
-                  <div class="flex justify-between items-center gap-1"><span class="text-slate-600 truncate">फिक्स सैलरी:</span><strong id="slipBaseSalary" class="text-slate-900 font-bold shrink-0">₹0</strong></div>
-                  <div class="flex justify-between items-center gap-1"><span class="text-slate-600 truncate">रेगुलर टंकी इंसेंटिव:</span><strong id="slipRegIncentive" class="text-emerald-600 font-bold shrink-0">+₹0</strong></div>
-                  <div class="flex justify-between items-center gap-1"><span class="text-slate-600 truncate">अल्टरनेटिव इंसेंटिव:</span><strong id="slipAltIncentive" class="text-emerald-600 font-bold shrink-0">+₹0</strong></div>
-                  <div class="flex justify-between items-center gap-1"><span class="text-slate-600 truncate">200 टंकी टारगेट बोनस:</span><strong id="slipTargetBonus" class="text-emerald-600 font-bold shrink-0">+₹0</strong></div>
-                  <div class="flex justify-between items-center gap-1"><span class="text-slate-600 truncate">100% हाज़िरी इनाम:</span><strong id="slipAttBonus" class="text-emerald-600 font-bold shrink-0">+₹0</strong></div>
+                  <div class="flex justify-between gap-1"><span class="text-slate-600 truncate">फिक्स सैलरी:</span><strong class="font-bold text-slate-800 shrink-0" id="slipBaseSalary">₹0</strong></div>
+                  <div class="flex justify-between gap-1"><span class="text-slate-600 truncate">रेगुलर टंकी:</span><strong class="font-bold text-emerald-600 shrink-0" id="slipRegIncentive">+₹0</strong></div>
+                  <div class="flex justify-between gap-1"><span class="text-slate-600 truncate">अल्टरनेटिव:</span><strong class="font-bold text-emerald-600 shrink-0" id="slipAltIncentive">+₹0</strong></div>
+                  <div class="flex justify-between gap-1"><span class="text-slate-600 truncate">टारगेट बोनस:</span><strong class="font-bold text-emerald-600 shrink-0" id="slipTargetBonus">+₹0</strong></div>
+                  <div class="flex justify-between gap-1"><span class="text-slate-600 truncate">हाज़िरी इनाम:</span><strong class="font-bold text-emerald-600 shrink-0" id="slipAttBonus">+₹0</strong></div>
                 </div>
               </div>
-              <div class="payslip-col-text flex justify-between items-center border-t border-slate-200 pt-2 mt-3 text-[10px] sm:text-xs font-extrabold gap-1">
-                <span class="text-slate-900 truncate">सकल आय (Gross Total):</span>
-                <span id="slipGrossTotal" class="text-emerald-600 shrink-0">₹0</span>
+              <div class="payslip-col-text flex justify-between border-t border-slate-200 pt-2 mt-3 text-[10px] sm:text-xs font-extrabold gap-1">
+                <span class="text-slate-800 truncate">सकल आय:</span>
+                <span class="text-emerald-600 shrink-0" id="slipGrossTotal">₹0</span>
               </div>
             </div>
 
             <div class="flex flex-col justify-between min-w-0">
               <div>
-                <div class="payslip-col-heading text-[10px] sm:text-[11px] font-extrabold text-rose-600 tracking-wide border-b-2 border-rose-500 pb-1 mb-2">कटौतियां (DEDUCTIONS)</div>
+                <div class="payslip-col-heading text-[10px] sm:text-[11px] font-extrabold text-rose-600 border-b-2 border-rose-500 pb-1 mb-2">कटौतियां (DEDUCTIONS)</div>
                 <div class="payslip-col-text space-y-1.5 text-[9.5px] sm:text-[11.5px]">
-                  <div class="flex justify-between items-center gap-1"><span class="text-slate-600 truncate">छुट्टी / हाफ डे कटौती:</span><strong id="slipLeaveCut" class="text-rose-600 font-bold shrink-0">-₹0</strong></div>
-                  <div class="flex justify-between items-center gap-1"><span class="text-slate-600 truncate">छूटी डिलीवरी जुर्माना:</span><strong id="slipMissedCut" class="text-rose-600 font-bold shrink-0">-₹0</strong></div>
-                  <div class="flex justify-between items-center gap-1"><span class="text-slate-600 truncate">लापरवाही / नुकसान:</span><strong id="slipPenaltyCut" class="text-rose-600 font-bold shrink-0">-₹0</strong></div>
-                  <div class="flex justify-between items-center gap-1"><span class="text-slate-600 truncate">अग्रिम / एडवांस लिया:</span><strong id="slipAdvanceCut" class="text-rose-600 font-bold shrink-0">-₹0</strong></div>
+                  <div class="flex justify-between gap-1"><span class="text-slate-600 truncate">छुट्टी / हाफ डे:</span><strong class="font-bold text-rose-600 shrink-0" id="slipLeaveCut">-₹0</strong></div>
+                  <div class="flex justify-between gap-1"><span class="text-slate-600 truncate">छूटी डिलीवरी:</span><strong class="font-bold text-rose-600 shrink-0" id="slipMissedCut">-₹0</strong></div>
+                  <div class="flex justify-between gap-1"><span class="text-slate-600 truncate">लापरवाही/नुकसान:</span><strong class="font-bold text-rose-600 shrink-0" id="slipPenaltyCut">-₹0</strong></div>
+                  <div class="flex justify-between gap-1"><span class="text-slate-600 truncate">एडवांस लिया:</span><strong class="font-bold text-rose-600 shrink-0" id="slipAdvanceCut">-₹0</strong></div>
                 </div>
               </div>
-              <div class="payslip-col-text flex justify-between items-center border-t border-slate-200 pt-2 mt-3 text-[10px] sm:text-xs font-extrabold gap-1">
-                <span class="text-slate-900 truncate">कुल कटौतियां:</span>
-                <span id="slipTotalDeductions" class="text-rose-600 shrink-0">-₹0</span>
+              <div class="payslip-col-text flex justify-between border-t border-slate-200 pt-2 mt-3 text-[10px] sm:text-xs font-extrabold gap-1">
+                <span class="text-slate-800 truncate">कुल कटौतियां:</span>
+                <span class="text-rose-600 shrink-0" id="slipTotalDeductions">-₹0</span>
               </div>
             </div>
           </div>
 
-          <div class="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-3 flex items-center justify-between gap-2">
+          <div class="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2">
             <div>
               <div class="text-[11px] sm:text-xs font-extrabold text-slate-800">शुद्ध देय वेतन (NET IN-HAND)</div>
-              <div class="text-[9.5px] sm:text-[10.5px] text-slate-500">बैंक खाता / नकद भुगतान</div>
+              <div class="text-[9.5px] text-slate-500">बैंक खाता / नकद भुगतान</div>
             </div>
-            <div id="slipNetPay" class="payslip-net-val text-xl sm:text-2xl font-extrabold text-sky-600 whitespace-nowrap">₹0</div>
+            <div class="payslip-net-val text-xl sm:text-2xl font-extrabold text-sky-600" id="slipNetPay">₹0</div>
           </div>
 
-          <div class="grid grid-cols-2 gap-2.5 sm:gap-3">
-            <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-2.5 sm:p-3 leading-normal">
-              <div class="text-[10px] sm:text-[11px] font-bold text-emerald-700">भुगतान हुआ (Paid):</div>
-              <strong id="slipPaid" class="block text-sm sm:text-base font-extrabold text-slate-900 mt-0.5">₹0</strong>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-2.5">
+              <div class="text-[10px] font-bold text-emerald-700">भुगतान हुआ (Paid):</div>
+              <strong class="text-sm font-extrabold text-slate-900 mt-0.5 block" id="slipPaid">₹0</strong>
             </div>
-            <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-2.5 sm:p-3 leading-normal">
-              <div class="text-[10px] sm:text-[11px] font-bold text-amber-700">बकाया रकम (Due):</div>
-              <strong id="slipDue" class="block text-sm sm:text-base font-extrabold text-slate-900 mt-0.5">₹0</strong>
+            <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-2.5">
+              <div class="text-[10px] font-bold text-amber-700">बकाया रकम (Due):</div>
+              <strong class="text-sm font-extrabold text-slate-900 mt-0.5 block" id="slipDue">₹0</strong>
             </div>
           </div>
 
           <div class="pt-3 border-t border-slate-200 flex items-end justify-between gap-2">
-            <div class="leading-normal">
-              <div class="text-[10px] sm:text-[11px] font-bold text-slate-700 flex items-center gap-1.5">
-                <span class="text-emerald-600 font-extrabold">✓</span>
-                <span>डिजिटल रूप से सत्यापित एवं अनुमोदित</span>
-              </div>
-              <div class="text-[9px] sm:text-[10px] text-slate-500 mt-1">जारी दिनांक: <span id="slipIssueDate">--/--/----</span></div>
+            <div>
+              <div class="text-[10px] font-bold text-slate-700"><span class="text-emerald-600 font-extrabold">✓</span> डिजिटल रूप से सत्यापित एवं अनुमोदित</div>
+              <div class="text-[9.5px] text-slate-500 mt-1">जारी दिनांक: <span id="slipIssueDate">--/--/----</span></div>
             </div>
-            <div class="text-center shrink-0">
-              <div class="border border-slate-300 rounded-lg bg-white px-3 py-1.5 text-center leading-tight shadow-sm">
-                <span class="block text-[9.5px] font-extrabold text-[#003366] tracking-wider">BHARAT</span>
-                <span class="block text-[9.5px] font-extrabold text-[#003366] tracking-wider">PAYJAL</span>
+            <div class="text-center">
+              <div class="border border-slate-300 rounded-lg px-3 py-1.5 leading-tight">
+                <span class="block text-[9.5px] font-extrabold text-[#003366] tracking-wide">BHARAT</span>
+                <span class="block text-[9.5px] font-extrabold text-[#003366] tracking-wide">PAYJAL</span>
               </div>
-              <span class="block text-[8.5px] sm:text-[9px] text-slate-500 font-semibold mt-1">प्राधिकृत हस्ताक्षर</span>
+              <span class="block text-[8.5px] text-slate-500 font-semibold mt-1">प्राधिकृत हस्ताक्षर</span>
             </div>
           </div>
         </div>
       </div>
 
       <div class="grid grid-cols-2 gap-2.5 mt-3">
-        <button id="shareSlipBtn" type="button" onclick="shareSalarySlip()" class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white py-2.5 px-3 rounded-xl font-bold text-xs shadow-lg flex items-center justify-center gap-1.5 transition">
-          <i class="fa-solid fa-share-nodes"></i><span>WhatsApp पर भेजें</span>
+        <button id="shareSlipBtn" type="button" onclick="shareSalarySlip()" class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white py-2.5 px-3 rounded-xl font-extrabold text-xs shadow-lg flex items-center justify-center gap-1.5 transition">
+          <i class="fa-solid fa-share-nodes"></i><span>शेयर करें</span>
         </button>
-        <button id="downloadSlipBtn" type="button" onclick="downloadOrPrintSalarySlip()" class="bg-slate-800 hover:bg-slate-900 active:scale-95 text-white py-2.5 px-3 rounded-xl font-bold text-xs shadow-lg flex items-center justify-center gap-1.5 transition">
+        <button id="downloadSlipBtn" type="button" onclick="downloadOrPrintSalarySlip()" class="bg-slate-800 hover:bg-slate-900 active:scale-95 text-white py-2.5 px-3 rounded-xl font-extrabold text-xs shadow-lg flex items-center justify-center gap-1.5 transition">
           <i class="fa-solid fa-print"></i><span>प्रिंट / सेव PDF</span>
         </button>
       </div>
-      <button type="button" onclick="closeSalarySlipModal()" class="w-full mt-2 text-white/80 hover:text-white text-xs font-semibold py-1.5 text-center">बंद करें</button>
     </div>
   </div>
 
+  <!-- ================= 7. MULTI-TENANT STAFF LOGIN MODAL OVERLAY ================= -->
+  <div id="loginModal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl border border-slate-100 animate-fadeIn">
+      <div class="text-center mb-4">
+        <div class="w-12 h-12 bg-blue-50 text-brand-blue rounded-2xl flex items-center justify-center mx-auto mb-2 text-xl shadow-sm">
+          <i class="fa-solid fa-user-shield"></i>
+        </div>
+        <h4 class="font-extrabold text-slate-900 text-base">जल मित्र लॉगिन</h4>
+        <p class="text-[11px] text-slate-500 mt-0.5">अपनी Plant ID, मोबाइल नंबर (या Staff ID) और PIN डालें</p>
+      </div>
+
+      <div class="mb-3">
+        <label class="block text-[11px] font-bold text-slate-600 mb-1">प्लांट आईडी (PLANT ID)</label>
+        <div class="flex items-center bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus-within:border-brand-blue focus-within:bg-white transition">
+          <i class="fa-solid fa-building-circle-check text-brand-blue text-xs mr-2"></i>
+          <input type="text" id="inputPlantId" class="w-full bg-transparent text-center tracking-wider text-xs sm:text-sm font-extrabold uppercase outline-none text-slate-900 font-mono" maxlength="12" placeholder="उदा: BP000001" value="BP000001">
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="block text-[11px] font-bold text-slate-600 mb-1">मोबाइल नंबर या Staff ID</label>
+        <div class="flex items-center bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus-within:border-brand-blue focus-within:bg-white transition">
+          <i class="fa-solid fa-id-badge text-slate-400 text-xs mr-2"></i>
+          <input type="text" id="inputId" class="w-full bg-transparent text-xs sm:text-sm font-semibold outline-none text-slate-800" placeholder="उदा: 9876543210 या JM001" autocomplete="username">
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="block text-[11px] font-bold text-slate-600 mb-1">4-अंकों का सीक्रेट PIN</label>
+        <div class="flex items-center bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus-within:border-brand-blue focus-within:bg-white transition">
+          <i class="fa-solid fa-lock text-slate-400 text-xs mr-2"></i>
+          <input type="password" id="inputPin" class="w-full bg-transparent text-center tracking-[0.4em] text-sm font-extrabold outline-none text-slate-800" maxlength="4" placeholder="••••" inputmode="numeric" autocomplete="current-password">
+          <button type="button" class="text-slate-400 hover:text-slate-600 p-1" onclick="togglePinVisibility()">
+            <i class="fa-solid fa-eye text-xs" id="eyeIcon"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between mb-4">
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input type="checkbox" id="rememberMeCheck" checked class="w-3.5 h-3.5 text-brand-blue rounded border-slate-300 focus:ring-brand-blue">
+          <span class="text-[11px] font-medium text-slate-600">मुझे याद रखें (Auto-Login)</span>
+        </label>
+      </div>
+
+      <div id="loginErr" class="hidden mb-3 p-2 bg-rose-50 border border-rose-200 text-rose-600 text-[11px] rounded-xl text-center font-semibold"></div>
+
+      <button id="loginBtn" type="button" class="w-full bg-brand-blue hover:bg-blue-900 active:scale-[0.99] text-white py-2.5 rounded-xl font-bold text-xs shadow-md shadow-brand-blue/20 transition flex items-center justify-center gap-2" onclick="doLogin()">
+        <span>डैशबोर्ड खोलें</span><i class="fa-solid fa-arrow-right text-xs"></i>
+      </button>
+
+      <button id="dismissLoginBtn" type="button" class="hidden w-full mt-2 text-slate-400 hover:text-slate-600 text-[11px] font-semibold py-1" onclick="hideLoginModal()">बंद करें</button>
+    </div>
+  </div>
+
+  <!-- ================= MODULAR SCRIPTS ================= -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="staff-saas.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

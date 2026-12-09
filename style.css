@@ -1,177 +1,33 @@
-/* ===================================================
-   भारत पेयजल - जल मित्र मोबाइल ऐप स्टाइलशीट
-   File: style.css
-   =================================================== */
+/* ===================================================================
+   JALMITRA SAAS - STAFF APP STYLESHEET (style.css)
+   Version: 3.2.0 (100% Centered Splash Screen + Clean UI)
+   =================================================================== */
 
-/* 1. Global App Resets & Native Mobile Feel */
-*, *::before, *::after {
+* {
+  -webkit-tap-highlight-color: transparent;
   box-sizing: border-box;
 }
 
 html, body {
   margin: 0;
   padding: 0;
-  width: 100%;
-  height: 100%;
-  background-color: #f1f5f9;
-  font-family: 'Poppins', 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  color: #1e293b;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  -webkit-tap-highlight-color: transparent;
-  user-select: none;
-  -webkit-user-select: none;
+  font-family: 'Poppins', 'Noto Sans Devanagari', sans-serif;
 }
 
-/* Safe Area Insets (iPhone Notch & Modern Android Navigation Bar) */
-body {
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-}
-
-/* 2. Top Header */
-header#appHeader {
-  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px -1px rgba(0, 0, 0, 0.05);
-}
-
-/* 3. Uniform Jal Mitra Badge */
-.badge-jalmitra {
-  background: #fef3c7;
-  color: #b45309;
-  font-size: 10.5px;
-  padding: 3px 8px;
-  border-radius: 9999px;
-  font-weight: 700;
-  border: 1px solid #fde68a;
-  white-space: nowrap;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-
-/* 4. Tab Views & Fade-In Animation */
-.tab-view {
-  animation: tabFadeIn 0.22s ease-in-out forwards;
-}
-
-@keyframes tabFadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* 5. Bottom Navigation Bar (Exactly 3 Tabs) */
-#bottomNav {
-  box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.06);
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-}
-
-.nav-tab {
-  border: none;
-  background: transparent;
-  outline: none;
-  position: relative;
-  transition: all 0.2s ease;
-  cursor: pointer;
-}
-
-/* Active Tab Highlight (नीला रंग + टॉप इंडिकेटर बार) */
-.nav-tab.active {
-  color: #003366 !important;
-}
-
-.nav-tab.active i {
-  color: #0284c7;
-  transform: translateY(-2px) scale(1.12);
-  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.nav-tab.active span {
-  color: #003366;
-  font-weight: 700;
-}
-
-.nav-tab.active::after {
-  content: '';
-  position: absolute;
-  top: 0px;
-  width: 26px;
-  height: 3px;
-  background-color: #0284c7;
-  border-radius: 0 0 4px 4px;
-}
-
-/* 6. Sidebar Drawer & Backdrop */
-#appSidebar.active {
-  transform: translateX(0) !important;
-}
-
-#sidebarBackdrop.active {
-  display: block !important;
-}
-
-/* 7. Custom Slim Scrollbars */
-::-webkit-scrollbar {
-  width: 4px;
-  height: 4px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 4px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
-}
-
-/* 8. Input, Buttons & Interactive Elements */
-input, select, button {
-  font-family: inherit;
-}
-
-button:active {
-  opacity: 0.85;
-}
-
-/* 9. Login Modal Pop-in Animation */
-#loginModal > div {
-  animation: modalPop 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-@keyframes modalPop {
-  0% {
-    opacity: 0;
-    transform: scale(0.92);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-/* ===================================================
-   10. SPLASH SCREEN (EXACT MATCH TO ORIGINAL DESIGN)
-   =================================================== */
+/* ================= 1. PERFECT CENTERED SPLASH SCREEN ================= */
 .splash-screen {
   position: fixed;
   inset: 0;
-  background-color: #ffffff;
-  z-index: 99999;
+  width: 100vw;
+  height: 100vh;
+  background: radial-gradient(circle at center, #ffffff 0%, #f1f5f9 100%);
+  z-index: 9999;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
   align-items: center;
-  transition: opacity 0.4s ease, visibility 0.4s ease;
-  overflow: hidden;
+  justify-content: center;
+  padding: 24px;
+  transition: opacity 0.45s ease, visibility 0.45s ease;
 }
 
 .splash-screen.fade-out {
@@ -180,361 +36,150 @@ button:active {
   pointer-events: none;
 }
 
-.splash-content {
-  flex: 1;
+.splash-inner {
   display: flex;
   flex-direction: column;
-  justify-content: center;
   align-items: center;
+  justify-content: center;
   width: 100%;
-  padding-bottom: 20px;
+  max-width: 280px;
+  margin: 0 auto;
+  text-align: center;
+  transform: translateY(-18px);
 }
 
-/* Circular Logo with Soft Drop Shadow */
-.splash-badge-box {
-  width: 240px;
-  height: 240px;
-  max-width: 65vw;
-  max-height: 65vw;
+.splash-logo-box {
+  width: 190px;
+  height: 190px;
+  border-radius: 9999px;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 24px;
+  margin: 0 auto 26px auto;
+  box-shadow: 0 16px 36px rgba(0, 51, 102, 0.14);
+  background: #ffffff;
+  padding: 4px;
+  animation: splashPop 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.splash-logo-img {
+.splash-logo {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.12));
+  border-radius: 9999px;
+  display: block;
 }
 
-/* Retro Green Segmented Loading Bar */
-.splash-loader-wrapper {
+/* Centered Segmented Progress Bar */
+.segmented-bar {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 3px;
+  width: 190px;
+  height: 14px;
+  padding: 2px;
+  margin: 0 auto;
+  border: 1.5px solid #16a34a;
+  border-radius: 6px;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(22, 163, 74, 0.12);
+}
+
+.segmented-bar .segment {
+  height: 100%;
+  border-radius: 2px;
+  background: #e2e8f0;
+  transition: background-color 0.12s ease, transform 0.12s ease;
+}
+
+.segmented-bar .segment.active {
+  background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
+}
+
+/* Splash Footer (Positioned above Netlify badge & centered) */
+.splash-footer {
+  position: absolute;
+  bottom: 62px;
+  left: 0;
+  right: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin-top: 10px;
-}
-
-.segmented-bar {
-  display: flex;
-  gap: 2.5px;
-  border: 1.8px solid #22c55e;
-  padding: 2.5px;
-  border-radius: 2px;
-  width: 175px;
-  height: 15px;
-  background: #ffffff;
-}
-
-.segment {
-  flex: 1;
-  height: 100%;
-  background: transparent;
-  transition: background-color 0.12s ease;
-}
-
-.segment.active {
-  background-color: #22c55e;
-}
-
-.splash-loading-text {
-  font-family: 'Courier New', Courier, monospace;
-  font-weight: 800;
-  font-size: 11px;
-  letter-spacing: 2px;
-  color: #22c55e;
-  margin-top: 6px;
-  margin-bottom: 0;
+  justify-content: center;
   text-align: center;
+  line-height: 1.25;
 }
 
-/* Powered By Branding Section */
-.splash-footer {
-  text-align: center;
-  margin-bottom: 24px;
-}
-
-.powered-by {
-  font-size: 11.5px;
+.powered-label {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
   color: #64748b;
-  display: block;
-  font-weight: 500;
 }
 
 .powered-brand {
-  font-size: 19px;
-  color: #475569;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 800;
+  color: #003366;
+  letter-spacing: 0.3px;
   margin-top: 2px;
-  letter-spacing: -0.3px;
 }
 
-/* Bottom Saffron / Orange Strip */
-.splash-orange-strip {
-  width: 100%;
-  height: 14px;
-  background-color: #ff6a13;
+@keyframes splashPop {
+  0% { transform: scale(0.86); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
 }
 
-/* ===================================================
-   11. DIGITAL EMPLOYEE ID CARD (CORPORATE IDENTITY)
-   =================================================== */
-
-/* Modal Pop-In Animation */
-#idCardModal > div {
-  animation: idCardPop 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+/* ================= 2. SIDEBAR DRAWER & BACKDROP ================= */
+#appSidebar.active {
+  transform: translateX(0);
 }
 
-@keyframes idCardPop {
-  0% {
-    opacity: 0;
-    transform: translateY(14px) scale(0.94);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
+#sidebarBackdrop.active {
+  display: block;
 }
 
-/* Official Corporate Card Shell */
-.id-card-shell {
-  box-shadow: 0 22px 45px -12px rgba(0, 35, 80, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.15);
-  background-color: #ffffff;
+/* ================= 3. BOTTOM NAVIGATION ACTIVE TAB ================= */
+.nav-tab.active {
+  color: #003366;
+  font-weight: 800;
 }
 
-/* Safe Devanagari Line Height inside ID Card */
-.id-card-shell #idCardName {
-  line-height: 1.4;
+.nav-tab.active i {
+  color: #0284c7;
+  transform: translateY(-1px);
 }
 
-/* Subtle Watermark Pattern on Header */
-.id-card-shell > div:nth-child(2)::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px);
-  background-size: 14px 14px;
-  pointer-events: none;
-}
-
-/* Active Green Dot Pulse inside Card */
-.id-card-shell .bg-emerald-500.rounded-full.inline-block {
-  box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65);
-  animation: statusPulse 1.8s infinite;
-}
-
-@keyframes statusPulse {
-  0% {
-    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65);
-  }
-  70% {
-    box-shadow: 0 0 0 6px rgba(16, 185, 129, 0);
-  }
-  100% {
-    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
-  }
-}
-
-/* Clean Snapshot Mode during PNG Export */
+/* ================= 4. ID CARD & PAYSLIP CAPTURE HELPERS ================= */
 .id-card-capturing {
+  width: 340px !important;
+  max-width: 340px !important;
+  margin: 0 auto !important;
   box-shadow: none !important;
-  border-radius: 20px !important;
-  transform: none !important;
 }
 
-.id-card-capturing *,
-.id-card-capturing *::before,
-.id-card-capturing *::after {
-  animation: none !important;
-  transition: none !important;
-}
-
-/* ===================================================
-   12. LIVE INCREMENT PROGRESS BAR & TRACKER CARD
-   =================================================== */
-.inc-tracker-card {
-  box-shadow: 0 10px 26px -10px rgba(0, 51, 102, 0.16);
-}
-
-#dashIncrementCard {
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
-}
-
-#dashIncrementCard:active {
-  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.15);
-}
-
-/* Smooth Animated Progress Bar Fill */
-.inc-progress-fill {
-  position: relative;
-  overflow: hidden;
-  min-width: 0;
-  transition: width 0.85s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-/* Subtle Shine Sweep Across Progress Bar */
-.inc-progress-fill::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -60%;
-  width: 45%;
-  height: 100%;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0.42) 50%,
-    transparent 100%
-  );
-  animation: progressShine 2.6s infinite ease-in-out;
-  pointer-events: none;
-}
-
-@keyframes progressShine {
-  0% {
-    left: -60%;
-  }
-  55%, 100% {
-    left: 130%;
-  }
-}
-
-/* ===================================================
-   13. OFFICIAL SALARY SLIP (PAYSLIP) & PRINT STYLES
-   =================================================== */
-#salarySlipModal > div {
-  animation: payslipPop 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-@keyframes payslipPop {
-  0% {
-    opacity: 0;
-    transform: translateY(14px) scale(0.95);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-.payslip-sheet {
-  box-shadow: 0 22px 45px -12px rgba(0, 35, 80, 0.38);
-  background-color: #ffffff;
-}
-
-/* Crisp Wide Layout during HD PNG Export */
 .payslip-capturing {
+  width: 560px !important;
+  max-width: 560px !important;
+  margin: 0 auto !important;
   box-shadow: none !important;
-  border-radius: 16px !important;
-  transform: none !important;
 }
 
-.payslip-capturing > div:nth-child(2) {
-  padding: 24px !important;
-}
-
-.payslip-capturing .payslip-col-heading {
-  font-size: 11px !important;
-}
-
-.payslip-capturing .payslip-col-text {
-  font-size: 11.5px !important;
-}
-
-.payslip-capturing .payslip-col-text span {
-  overflow: visible !important;
-  text-overflow: clip !important;
-  white-space: nowrap !important;
-}
-
-.payslip-capturing .payslip-net-val {
-  font-size: 24px !important;
-}
-
-.payslip-capturing *,
-.payslip-capturing *::before,
-.payslip-capturing *::after {
-  animation: none !important;
-  transition: none !important;
-}
-
-/* Clean A4 PDF / Print Output for Salary Slip */
 @media print {
-  @page {
-    size: A4 portrait;
-    margin: 12mm;
-  }
-
-  body.printing-payslip {
-    background: #ffffff !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    height: auto !important;
-    overflow: visible !important;
-    -webkit-print-color-adjust: exact !important;
-    print-color-adjust: exact !important;
-  }
-
-  body.printing-payslip > header,
-  body.printing-payslip > nav,
-  body.printing-payslip > aside,
-  body.printing-payslip > main,
-  body.printing-payslip > #sidebarBackdrop,
-  body.printing-payslip > #loginModal,
-  body.printing-payslip > #idCardModal,
-  body.printing-payslip > #splashScreen {
+  body.printing-payslip > *:not(#salarySlipModal) {
     display: none !important;
   }
-
   body.printing-payslip #salarySlipModal {
     position: static !important;
-    display: block !important;
     background: #ffffff !important;
     padding: 0 !important;
-    overflow: visible !important;
+    display: block !important;
   }
-
-  body.printing-payslip #salarySlipModal > div {
-    max-width: 650px !important;
-    margin: 0 auto !important;
-    padding: 0 !important;
-    animation: none !important;
-    transform: none !important;
-  }
-
-  body.printing-payslip #salarySlipModal > div > *:not(#salarySlipCapture) {
-    display: none !important;
-  }
-
   body.printing-payslip #salarySlipCapture {
     box-shadow: none !important;
     border: 1px solid #cbd5e1 !important;
-    border-radius: 16px !important;
-  }
-
-  body.printing-payslip #salarySlipCapture > div:nth-child(2) {
-    padding: 24px !important;
-  }
-
-  body.printing-payslip .payslip-col-heading {
-    font-size: 11.5px !important;
-  }
-
-  body.printing-payslip .payslip-col-text {
-    font-size: 12px !important;
-  }
-
-  body.printing-payslip .payslip-col-text span {
-    overflow: visible !important;
-    text-overflow: clip !important;
-  }
-
-  body.printing-payslip .payslip-net-val {
-    font-size: 26px !important;
+    width: 100% !important;
+    max-width: 100% !important;
   }
 }

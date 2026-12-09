@@ -427,10 +427,33 @@ button:active {
   background-color: #ffffff;
 }
 
+/* Crisp Wide Layout during HD PNG Export */
 .payslip-capturing {
   box-shadow: none !important;
-  border-radius: 20px !important;
+  border-radius: 16px !important;
   transform: none !important;
+}
+
+.payslip-capturing > div:nth-child(2) {
+  padding: 24px !important;
+}
+
+.payslip-capturing .payslip-col-heading {
+  font-size: 11px !important;
+}
+
+.payslip-capturing .payslip-col-text {
+  font-size: 11.5px !important;
+}
+
+.payslip-capturing .payslip-col-text span {
+  overflow: visible !important;
+  text-overflow: clip !important;
+  white-space: nowrap !important;
+}
+
+.payslip-capturing .payslip-net-val {
+  font-size: 24px !important;
 }
 
 .payslip-capturing *,
@@ -477,7 +500,7 @@ button:active {
   }
 
   body.printing-payslip #salarySlipModal > div {
-    max-width: 420px !important;
+    max-width: 650px !important;
     margin: 0 auto !important;
     padding: 0 !important;
     animation: none !important;
@@ -492,5 +515,26 @@ button:active {
     box-shadow: none !important;
     border: 1px solid #cbd5e1 !important;
     border-radius: 16px !important;
+  }
+
+  body.printing-payslip #salarySlipCapture > div:nth-child(2) {
+    padding: 24px !important;
+  }
+
+  body.printing-payslip .payslip-col-heading {
+    font-size: 11.5px !important;
+  }
+
+  body.printing-payslip .payslip-col-text {
+    font-size: 12px !important;
+  }
+
+  body.printing-payslip .payslip-col-text span {
+    overflow: visible !important;
+    text-overflow: clip !important;
+  }
+
+  body.printing-payslip .payslip-net-val {
+    font-size: 26px !important;
   }
 }
