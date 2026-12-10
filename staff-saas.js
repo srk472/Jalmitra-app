@@ -1,6 +1,6 @@
 /* ===================================================================
    JALMITRA SAAS - STAFF APP MULTI-TENANT, BRANDING & PASSBOOK ENGINE
-   File 1 of 2: staff-saas.js (v3.6.0 - Auto Attendance/Leave Passbook Entries)
+   File 1 of 2: staff-saas.js (v3.7.0 - Log-Driven Attendance Bonus & Clean Passbook)
    =================================================================== */
 
 const API_URL = "https://script.google.com/macros/s/AKfycbxTzRuoHBEUEM9GJSLFwxMwZzaroIYRANnIgJP7OCHWX_lkeP1cHv9SfK9sMF9vNz3X/exec";
@@ -32,12 +32,20 @@ function formatStaffCategoryDisplay(rawCategory) {
     .trim();
 }
 
+function isAttendanceBonusCategory(rawCat) {
+  const low = String(rawCat || '').toLowerCase();
+  return low.includes('attendance') || low.includes('हाज़िरी') || low.includes('हाजिरी') || low.includes('उपस्थिति');
+}
+
 function classifyStaffLogCategory(rawCat) {
   const raw = String(rawCat || '').trim();
   const cleanName = formatStaffCategoryDisplay(raw).replace(/\s*\([+\-]\)\s*$/, '').trim();
-  if (/\[\+alt bonus\]/i.test(raw)) return { isCustom: true, customType: 'plus', displayName: cleanName };
-  if (/\[-penalty\]/i.test(raw)) return { isCustom: true, customType: 'minus', displayName: cleanName };
-  return { isCustom: false, customType: '', displayName: cleanName };
+  if (isAttendanceBonusCategory(raw)) {
+    return { isCustom: false, isAttendanceBonus: true, customType: 'plus', displayName: cleanName };
+  }
+  if (/\[\+alt bonus\]/i.test(raw)) return { isCustom: true, isAttendanceBonus: false, customType: 'plus', displayName: cleanName };
+  if (/\[-penalty\]/i.test(raw)) return { isCustom: true, isAttendanceBonus: false, customType: 'minus', displayName: cleanName };
+  return { isCustom: false, isAttendanceBonus: false, customType: '', displayName: cleanName };
 }
 
 function getStaffLogStyle(category, amount) {
@@ -51,7 +59,7 @@ function getStaffLogStyle(category, amount) {
   if (catL.includes('half') || catL.includes('हाफ')) {
     return { badgeClass: 'bg-purple-100 text-purple-700', amtColor: 'text-purple-700', amtText: Number(amount) > 0 ? `-₹${Number(amount).toLocaleString('en-IN')}` : 'Auto (आधा दिन)' };
   }
-  if (catL.includes('हाज़िरी') || catL.includes('attendance') || catL.includes('टारगेट') || catL.includes('target') || catL.includes('regular') || catL.includes('alternate') || catL.includes('alt') || catL.includes('रेगुलर') || catL.includes('अल्टरनेटिव')) {
+  if (isAttendanceBonusCategory(catL) || catL.includes('टारगेट') || catL.includes('target') || catL.includes('regular') || catL.includes('alternate') || catL.includes('alt') || catL.includes('रेगुलर') || catL.includes('अल्टरनेटिव')) {
     return { badgeClass: 'bg-emerald-100 text-emerald-700', amtColor: 'text-emerald-600', amtText: `+₹${Number(amount || 0).toLocaleString('en-IN')}` };
   }
   return { badgeClass: 'bg-slate-100 text-slate-700', amtColor: 'text-slate-800', amtText: `₹${Number(amount || 0).toLocaleString('en-IN')}` };
@@ -242,7 +250,7 @@ function applyStaffPlantBranding() {
   if (journeyTitle) journeyTitle.textContent = `${pName} के साथ मेरा सफर`;
 }
 
-// ================= 4. PASSBOOK REGISTER & AUTO ATTENDANCE/LEAVE ENGINE =================
+// ================= 4. PASSBOOK REGISTER & SMART LOG-DRIVEN ATTENDANCE ENGINE =================
 function injectPassbookRegisterUI() {
   const salaryView = document.getElementById('view-salary');
   if (!salaryView || document.getElementById('staffSalaryModeSwitcher')) return;
@@ -407,6 +415,7 @@ function setSalaryViewMode(mode) {
   }
 }
 
+// Reconciles month data with logs: Separates Attendance Bonus logs -> md.attendanceBonus, Custom (+) -> customPlusList, Custom (-) -> customMinusList
 function reconcileStaffMonthsWithLogs(monthMap, staffLogs) {
   Object.keys(monthMap).forEach(mKey => {
     const md = monthMap[mKey];
@@ -415,20 +424,30 @@ function reconcileStaffMonthsWithLogs(monthMap, staffLogs) {
       const lm = String(l.month || '').toLowerCase();
       return lm.includes(mLower) || mLower.includes(lm);
     });
-    if (mLogs.length === 0) return;
 
     const realAltList = [], customPlusList = [], customMinusList = [];
-    let realAltTotal = 0, customPlusTotal = 0, customMinusTotal = 0;
+    let realAltTotal = 0, customPlusTotal = 0, customMinusTotal = 0, logAttendanceBonus = 0;
 
     mLogs.forEach(l => {
       const info = classifyStaffLogCategory(l.category);
       const amt = Number(l.amount || 0);
       const entry = { date: l.date, catName: info.displayName, customer: l.customer || 'विवरण', remarks: l.remarks || '', amount: amt };
-      if (info.isCustom && info.customType === 'plus') { customPlusList.push(entry); customPlusTotal += amt; }
-      else if (info.isCustom && info.customType === 'minus') { customMinusList.push(entry); customMinusTotal += amt; }
-      else {
+
+      if (info.isAttendanceBonus) {
+        // Plant Owner added Attendance Bonus via Category -> Route directly to Point 5 (100% हाज़िरी इनाम)!
+        logAttendanceBonus += amt;
+      } else if (info.isCustom && info.customType === 'plus') {
+        customPlusList.push(entry);
+        customPlusTotal += amt;
+      } else if (info.isCustom && info.customType === 'minus') {
+        customMinusList.push(entry);
+        customMinusTotal += amt;
+      } else {
         const cLow = String(l.category || '').toLowerCase();
-        if (cLow.includes('alt') || cLow.includes('अल्टरनेटिव')) { realAltList.push({ date: l.date, customer: l.customer, amount: amt }); realAltTotal += amt; }
+        if (cLow.includes('alt') || cLow.includes('अल्टरनेटिव')) {
+          realAltList.push({ date: l.date, customer: l.customer, amount: amt });
+          realAltTotal += amt;
+        }
       }
     });
 
@@ -438,7 +457,14 @@ function reconcileStaffMonthsWithLogs(monthMap, staffLogs) {
     md.customPlusTotal = customPlusTotal;
     md.customMinusList = customMinusList;
     md.customMinusTotal = customMinusTotal;
+    md.attendanceBonus = logAttendanceBonus;
     md.standardDamagePenalty = Math.max(0, Number(md.damagePenalty || 0) - customMinusTotal);
+
+    // Recalculate totalIncentive & inHand using strictly Log-Driven Attendance Bonus (No automatic ₹200!)
+    const regInc = Number(md.regIncentiveTotal || 0);
+    const targetBonus = Number(md.bookingPercentBonus || 0);
+    md.totalIncentive = regInc + realAltTotal + customPlusTotal + targetBonus + logAttendanceBonus;
+    md.inHand = (Number(md.baseSalary || 0) + md.totalIncentive) - (Number(md.totalPenalties || 0) + Number(md.advanceTaken || 0));
   });
 }
 
@@ -451,7 +477,7 @@ function getOrComputeStaffMonthData(m) {
   });
 
   const regList = [], altList = [], halfDayList = [], customPlusList = [], customMinusList = [];
-  let regInc = 0, altInc = 0, customPlusTotal = 0, customMinusTotal = 0;
+  let regInc = 0, altInc = 0, customPlusTotal = 0, customMinusTotal = 0, logAttBonus = 0;
   let missedTotal = 0, missedCount = 0, advTotal = 0, dmgTotal = 0;
 
   mLogs.forEach(l => {
@@ -460,17 +486,28 @@ function getOrComputeStaffMonthData(m) {
     const amt = Number(l.amount || 0);
     const entry = { date: l.date, catName: info.displayName, customer: l.customer || 'विवरण', remarks: l.remarks || '', amount: amt };
 
-    if (info.isCustom && info.customType === 'plus') { customPlusList.push(entry); customPlusTotal += amt; }
-    else if (info.isCustom && info.customType === 'minus') { customMinusList.push(entry); customMinusTotal += amt; }
-    else if (c.includes('damage') || c.includes('penalty') || c.includes('lost') || c.includes('नुकसान') || c.includes('हर्जाना')) dmgTotal += amt;
-    else if (c.includes('missed') || c.includes('छूटी') || c.includes('पानी')) { missedTotal += amt; missedCount++; }
-    else if (c.includes('regular') || c.includes('रेगुलर')) { regList.push(entry); regInc += amt; }
-    else if (c.includes('alt') || c.includes('अल्टरनेटिव')) { altList.push(entry); altInc += amt; }
-    else if (c.includes('advance') || c.includes('एडवांस')) advTotal += amt;
-    else if (c.includes('half') || c.includes('हाफ')) halfDayList.push(entry);
+    if (info.isAttendanceBonus) {
+      logAttBonus += amt;
+    } else if (info.isCustom && info.customType === 'plus') {
+      customPlusList.push(entry); customPlusTotal += amt;
+    } else if (info.isCustom && info.customType === 'minus') {
+      customMinusList.push(entry); customMinusTotal += amt;
+    } else if (c.includes('damage') || c.includes('penalty') || c.includes('lost') || c.includes('नुकसान') || c.includes('हर्जाना')) {
+      dmgTotal += amt;
+    } else if (c.includes('missed') || c.includes('छूटी') || c.includes('पानी')) {
+      missedTotal += amt; missedCount++;
+    } else if (c.includes('regular') || c.includes('रेगुलर')) {
+      regList.push(entry); regInc += amt;
+    } else if (c.includes('alt') || c.includes('अल्टरनेटिव')) {
+      altList.push(entry); altInc += amt;
+    } else if (c.includes('advance') || c.includes('एडवांस')) {
+      advTotal += amt;
+    } else if (c.includes('half') || c.includes('हाफ')) {
+      halfDayList.push(entry);
+    }
   });
 
-  const totalInc = regInc + altInc + customPlusTotal;
+  const totalInc = regInc + altInc + customPlusTotal + logAttBonus;
   const totalPen = missedTotal + dmgTotal + customMinusTotal;
 
   return {
@@ -479,9 +516,50 @@ function getOrComputeStaffMonthData(m) {
     missedDeliveries: missedTotal, missedCount, damagePenalty: dmgTotal + customMinusTotal,
     standardDamagePenalty: dmgTotal, advanceTaken: advTotal, regList, altList,
     regIncentiveTotal: regInc, altIncentiveTotal: altInc, customPlusList, customPlusTotal,
-    customMinusList, customMinusTotal, attendanceBonus: 0, totalIncentive: totalInc,
+    customMinusList, customMinusTotal, attendanceBonus: logAttBonus, totalIncentive: totalInc,
     totalPenalties: totalPen, inHand: Math.max(0, totalInc - (totalPen + advTotal)), paidAmount: 0
   };
+}
+
+// Updates the Dashboard "हाज़िरी रिकॉर्ड" Card & Point 5 text cleanly based on Log-Driven Attendance Bonus!
+function syncAttendanceCardStatus(d) {
+  if (!d) return;
+  const totalLeave = Number(d.leaveDays || 0);
+  const halfDaysCount = d.halfDays !== undefined ? Number(d.halfDays) : (totalLeave % 1 !== 0 ? 1 : 0);
+  const fullLeavesCount = d.fullLeaveDays !== undefined ? Number(d.fullLeaveDays) : Math.max(0, Math.floor(totalLeave - (halfDaysCount * 0.5)));
+  const attBonus = Number(d.attendanceBonus || 0);
+
+  let leaveSummaryText = (fullLeavesCount > 0 && halfDaysCount > 0)
+    ? `${fullLeavesCount} छुट्टी + ${halfDaysCount} हाफ डे`
+    : (halfDaysCount > 0 ? `${halfDaysCount} हाफ डे` : `${totalLeave} दिन छुट्टी`);
+
+  const attPercentEl = document.getElementById('vAttendancePercent');
+  const attBonusTextEl = document.getElementById('vAttendanceBonusText');
+  const item5DescEl = document.getElementById('item5Desc');
+
+  if (totalLeave === 0 && halfDaysCount === 0) {
+    if (attPercentEl) attPercentEl.textContent = "100% हाज़िरी";
+    if (attBonusTextEl) {
+      attBonusTextEl.textContent = attBonus > 0 ? `+₹${attBonus} नकद इनाम मिला` : "0 छुट्टी • नियमित उपस्थित ✓";
+      attBonusTextEl.className = attBonus > 0
+        ? "text-[10px] text-emerald-700 font-extrabold block truncate"
+        : "text-[10px] text-brand-blue font-semibold block truncate";
+    }
+    if (item5DescEl) {
+      item5DescEl.textContent = attBonus > 0 ? `पात्र (+₹${attBonus} हाज़िरी बोनस मिला)` : "100% उपस्थित (0 छुट्टी)";
+    }
+  } else {
+    if (attPercentEl) attPercentEl.textContent = leaveSummaryText;
+    if (attBonusTextEl) {
+      attBonusTextEl.textContent = attBonus > 0 ? `+₹${attBonus} इनाम मिला` : "इनाम के पात्र नहीं";
+      attBonusTextEl.className = attBonus > 0
+        ? "text-[10px] text-emerald-700 font-extrabold block truncate"
+        : "text-[10px] text-slate-500 font-semibold block truncate";
+    }
+    if (item5DescEl) {
+      item5DescEl.textContent = attBonus > 0 ? `+₹${attBonus} हाज़िरी बोनस` : `अपात्र (${leaveSummaryText})`;
+    }
+  }
 }
 
 function openStaffLogDetailModal(dispIdx) {
@@ -519,7 +597,7 @@ function closeStaffLogDetailModal() {
   if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); document.body.classList.remove('overflow-hidden'); }
 }
 
-// SMART PASSBOOK RENDERER: Injects 100% Attendance Bonus (+₹200) when 0 leaves, OR replaces it with Leave Deduction (-₹...) when leaves > 0!
+// CLEAN PASSBOOK RENDERER: Shows real daily logs (including Category Attendance Bonus) + Salary Sheet Leave Deduction if leaves > 0
 function renderStaffPassbookLogs() {
   const container = document.getElementById('staffPassbookListContainer');
   const emptyBox = document.getElementById('staffPassbookEmptyBox');
@@ -528,6 +606,8 @@ function renderStaffPassbookLogs() {
   const catF = (document.getElementById('staffLogFilterCat')?.value || 'ALL').toLowerCase();
   const selMonthLower = String(currentSelectedMonth || '').toLowerCase();
   const d = getOrComputeStaffMonthData(currentSelectedMonth) || {};
+
+  syncAttendanceCardStatus(d);
 
   const rawMonthLogs = [];
   globalStaffLogs.forEach(l => {
@@ -541,26 +621,12 @@ function renderStaffPassbookLogs() {
 
   const fullLeaves = Number(d.fullLeaveDays || 0);
   const halfDays = Number(d.halfDays || 0);
-  const attBonus = Number(d.attendanceBonus || 0);
   const leaveCutTotal = Number(d.leaveCut || 0);
   const perDayRate = (Number(d.baseSalary) > 0) ? Math.round(Number(d.baseSalary) / 30) : 267;
   const fullLeaveCutOnly = fullLeaves * perDayRate;
 
-  // CASE A: 0 Full Leaves -> Show "🏆 100% हाज़िरी इनाम (+₹200)" entry in Passbook!
-  if (fullLeaves === 0 && attBonus > 0) {
-    combinedEntries.unshift({
-      isSystemAuto: true,
-      date: "मासिक इनाम",
-      dateIso: "",
-      month: currentSelectedMonth,
-      category: "100% हाज़िरी इनाम",
-      customer: "100% उपस्थिति बोनस (0 छुट्टी रहने पर विशेष इनाम)",
-      remarks: `इस माह आपकी एक भी पूरी छुट्टी नहीं है, इसलिए आपको +₹${attBonus} हाज़िरी इनाम मिला है।`,
-      amount: attBonus
-    });
-  }
-  // CASE B: 1 or more Full Leaves taken -> 100% Attendance entry disappears & "✂️ छुट्टी कटौती (-₹...)" entry appears!
-  else if (fullLeaves > 0 && leaveCutTotal > 0) {
+  // If staff took Full Leaves (entered in Salary Sheet), show the Leave Deduction entry in Passbook so math matches 100%!
+  if (fullLeaves > 0 && leaveCutTotal > 0) {
     const cutToShow = (halfDays === 0) ? leaveCutTotal : fullLeaveCutOnly;
     combinedEntries.unshift({
       isSystemAuto: true,
@@ -569,7 +635,7 @@ function renderStaffPassbookLogs() {
       month: currentSelectedMonth,
       category: "छुट्टी कटौती (Leave)",
       customer: `${fullLeaves} दिन अनुपस्थित (@ ₹${perDayRate}/दिन छुट्टी कटौती)`,
-      remarks: `इस माह आपकी ${fullLeaves} पूरी छुट्टी दर्ज है, इसलिए 100% हाज़िरी इनाम लागू नहीं हुआ और ₹${cutToShow} छुट्टी कटौती हुई।`,
+      remarks: `इस माह आपकी ${fullLeaves} पूरी छुट्टी दर्ज है, जिसकी ₹${cutToShow} छुट्टी कटौती हुई।`,
       amount: cutToShow
     });
   }
@@ -595,7 +661,7 @@ function renderStaffPassbookLogs() {
       if (catF === 'leave' && !(c.includes('छुट्टी') || c.includes('leave') || c.includes('half') || c.includes('हाफ'))) return;
       if (catF === 'penalty' && !(c.includes('damage') || c.includes('penalty') || c.includes('lost') || c.includes('नुकसान') || c.includes('हर्जाना'))) return;
       if (catF === 'missed' && !(c.includes('missed') || c.includes('छूटी') || c.includes('पानी'))) return;
-      if (catF === 'bonus' && !(c.includes('हाज़िरी') || c.includes('attendance') || c.includes('टारगेट') || c.includes('target') || c.includes('regular') || c.includes('alternate') || c.includes('alt') || c.includes('रेगुलर') || c.includes('अल्टरनेटिव'))) return;
+      if (catF === 'bonus' && !(isAttendanceBonusCategory(c) || c.includes('टारगेट') || c.includes('target') || c.includes('regular') || c.includes('alternate') || c.includes('alt') || c.includes('रेगुलर') || c.includes('अल्टरनेटिव'))) return;
     }
     filtered.push(item);
   });
@@ -613,7 +679,7 @@ function renderStaffPassbookLogs() {
       sumCut += (amt > 0 ? amt : Math.round(perDayRate / 2));
     } else if (c.includes('advance') || c.includes('एडवांस')) {
       sumAdv += amt;
-    } else if (c.includes('हाज़िरी') || c.includes('attendance') || c.includes('टारगेट') || c.includes('target') || c.includes('regular') || c.includes('alternate') || c.includes('alt') || c.includes('रेगुलर') || c.includes('अल्टरनेटिव')) {
+    } else if (isAttendanceBonusCategory(c) || c.includes('टारगेट') || c.includes('target') || c.includes('regular') || c.includes('alternate') || c.includes('alt') || c.includes('रेगुलर') || c.includes('अल्टरनेटिव')) {
       sumInc += amt;
     }
   });
